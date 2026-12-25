@@ -1,203 +1,153 @@
-#' HDFql Library Paths
+# connection state for the current R session.
+.hql_store <- function() {
+  .state <- list(
+    loaded = FALSE,
+    path = NULL,
+    libraries = NULL,
+    dlls = NULL,
+    wrapper = NULL
+  )
+
+  list(
+    get = function() {
+      .state
+    },
+    set = function(value) {
+      .state <<- value
+      invisible(NULL)
+    },
+    clear = function() {
+      .state <<- list(
+        loaded = FALSE,
+        path = NULL,
+        libraries = NULL,
+        dlls = NULL,
+        wrapper = NULL
+      )
+      invisible(NULL)
+    }
+  )
+}
+.store <- .hql_store()
+
+
+#' Get HDFql Connection
 #'
-#' Environment containing information related to the 
-#' HDFql library on the user's system.
+#' Retrieve the HDFql connection or a named component.
 #'
+#' @param name Optional connection component to retrieve.
+#' @return The connection state or requested component.
 #' @keywords internal
-hql.paths = new.env()
-
-#' HDFql Wrapper Constants and Functions
-#'
-#' Access the constants and functions provided by the 
-#' HDFql wrapper. The wrapper contents are stored in an
-#' environment when the HDFql library is loaded and used 
-#' internally by hdfqlr to perform operations. 
-#'
-#' @details This environment is exported so that users
-#'   can directly use the HDFql wrapper functions. 
-#'   The intended method of use is to [attach()] the environment
-#'   to the search path. For more information on what is provided
-#'   by the wrapper, consult the 
-#' [HDFql reference manual](https://www.hdfql.com/#documentation).
-#'
-#' @examples
-#'\dontrun{
-#'   attach(hql$wrapper)
-#' }
-#'
-#' @export
-hql = new.env()
-
-
-#' HDFql Default Path 
-#'
-#' Retrieve the HDFql installation directory from existing options.
-#' This function is used to automatically connect to HDFql without
-#' needing to specify the installation path.
-#'
-#' @param startup If `TRUE`, indicates the paths are being 
-#'   detected as part of package startup.
-#'
-#' @details The function first looks for the R option `hdfqlr.dir`, 
-#'  and second looks for the environment variable `HDFQL_DIR`.
-#'
-#' @keywords internal
-path_from_options = function(startup = FALSE) {
-  path = NULL
-  if (startup) {
-    msgfun = packageStartupMessage
-  } else {
-    msgfun = message
+hql_connection <- function(name = NULL) {
+  if (!hql_is_loaded()) {
+    stop("HDFql is not loaded. Call hql_load() first.", call. = FALSE)
   }
-  if (!is.null(options()[["hdfqlr.dir"]]) && nzchar(options()[["hdfqlr.dir"]])) {
-    path = options("hdfqlr.dir")[[1]]
-    msgfun('Using existing HDFql directory ',
-      'from option "hdfqlr.dir".')
-  } else if (nzchar(Sys.getenv("HDFQL_DIR"))) {
-    path = Sys.getenv("HDFQL_DIR")
-    msgfun("Using existing HDFql directory from ",
-      '"HDFQL_DIR" environment variable.')
-  } 
-  if (is.null(path)) {
-    FALSE
-  } else {
-    assign("install", path, envir = hql.paths)
-    TRUE
+
+  connection <- .store$get()
+  if (is.null(name)) {
+    return(connection)
   }
+
+  name <- match.arg(name, names(connection), FALSE)
+  connection[[name]]
 }
 
-#' HDFql Paths
-#'
-#' Set the partial paths to the HDFql library and wrapper.
-#'
-#' @keywords internal
-set_paths = function() {
-  hdfql_operating_system = Sys.info()["sysname"]
-  if (hdfql_operating_system == "Windows") {
-    lib.names = c(
-      "lib/HDFql_dll.dll",
-      "wrapper/R/HDFqlR.dll"
-    )
-    hdfql_shared_library = "HDFqlR"
-  } else if (hdfql_operating_system == "Linux") {
-    lib.names = c(
-      "lib/libHDFql.so",
-      "wrapper/R/libHDFqlR.so"
-    )
-    hdfql_shared_library = "libHDFqlR"
-  } else { # macOS
-    lib.names = c(
-      "lib/libHDFql.dylib",
-      "wrapper/R/libHDFqlR.dylib"
-    )
-    hdfql_shared_library = "libHDFqlR.dylib"
-  }
-  assign("dll", lib.names, envir = hql.paths)
-  assign("sharedlib", hdfql_shared_library, envir = hql.paths)
-	assign("wrapper", "wrapper/R/HDFql.R", envir = hql.paths)
-	invisible(NULL)
-}
 
 #' HDFql Library Status
 #'
-#' Check if the HDFql library loaded.
+#' Check whether HDFql has been initialized in the current R session.
 #'
-#' @return Logical `TRUE` if DLLs are found, `FALSE` otherwise.
-#'
+#' @return `TRUE` if HDFql has been loaded, `FALSE` otherwise.
 #' @export
-hql_is_loaded = function() {
-  if (all(gsub("(.*?)\\..*$", "\\1", basename(hql.paths$dll)) %in% names(getLoadedDLLs()))) {
-    TRUE
-  } else {
-    FALSE
-  }
+hql_is_loaded <- function() {
+  isTRUE(.store$get()$loaded)
 }
+
 
 #' HDFql Load Requirement
 #'
-#' Return an error if the HDFql library is not loaded.
+#' Stop if HDFql has not been loaded.
 #'
+#' @return Invisibly `NULL` on success.
 #' @keywords internal
-stop_not_loaded = function() {
-  if (!hql_is_loaded())
-    stop("HDFql is not loaded.")
+stop_not_loaded <- function() {
+  if (!hql_is_loaded()) {
+    stop("HDFql is not loaded. Call hql_load() first.", call. = FALSE)
+  }
   invisible(NULL)
 }
+
 
 #' Load HDFql DLLs
 #'
-#' Load the HDFql library.
+#' Load the native HDFql library and its R wrapper from a user installation.
+#' The wrapper definitions are initialized privately without executing the
+#' vendor wrapper's library-loading section.
 #'
-#' @param path The path to the HDFql installation. 
-#' 
-#' @importFrom utils packageName tail
-#' @importFrom methods setRefClass cacheMetaData new
+#' @param path Installation directory containing the HDFql libraries and
+#'   `HDFql.R`. Defaults to [hql_lib_default_dir()].
+#' @details Install the libraries with [hql_install_libs()] first.
+#'   Calling this function repeatedly for the same installation is harmless.
+#'   Switching installations in the same R session is not supported.
+#'   Libraries are intentionally kept loaded while the R session is running,
+#'   because native cursor finalizers may still need them.
+#' @return Invisibly, the normalized installation directory.
+#' @examples
+#' \dontrun{
+#' hql_install_libs()
+#' hql_load()
+#' hql_is_loaded()
+#' }
 #' @export
-hql_load = function(path) {
+hql_load <- function(path = hql_lib_default_dir()) {
+  # Validate contents and obtain canonical paths in a single operation.
+  installation <- hql_lib_validate(path)
+  libraries <- unname(installation[c("c_library", "wrapper_library")])
+  directory <- dirname(libraries[[1L]])
+
   if (hql_is_loaded()) {
-    return(invisible(NULL))
+    connection <- hql_connection()
+    if (identical(libraries, connection$libraries)) {
+      return(invisible(directory))
+    }
+    stop(
+      "Another HDFql installation is already loaded. Restart R to switch.",
+      call. = FALSE
+    )
   }
-  if (!missing(path)) {
-    assign("install", path, envir = hql.paths)
-  } else {
-    if (is.null(hql.paths$install)) {
-      if (!path_from_options()) {
-        stop('Argument "path" not specified.', call. = FALSE)
+
+  # Check selected vendor source before modifying the process DLL state.
+  sections <- hql_wrapper_sections(installation[["wrapper"]])
+  parse(text = hql_wrapper_source(sections), keep.source = FALSE)
+
+  dlls <- list()
+  committed <- FALSE
+  on.exit({
+    if (!committed) {
+      for (dll in rev(dlls)) {
+        try(dyn.unload(dll[["path"]]), silent = TRUE)
       }
     }
+  }, add = TRUE)
+
+  # The native C library must be loaded before the R wrapper library.
+  for (lib in libraries) {
+    dlls[[length(dlls) + 1L]] <- dyn.load(lib, local = FALSE, now = TRUE)
   }
-  # get paths to DLLs and wrapper
-  dllpath = normalizePath(file.path(hql.paths$install,
-    hql.paths$dll), mustWork = TRUE)
-#  message("Connecting to:\n  ", paste(dllpath, collapse = "\n  "))
-#  message("  Shared library name: ", hql.paths$sharedlib)
-  wrapperpath = normalizePath(file.path(hql.paths$install,
-    hql.paths$wrapper), mustWork = TRUE)
-  # prepare wrapper code
-  wrapper.file = tempfile(fileext = ".r")
-  wrapper.lines = readLines(wrapperpath)
-  wrapper.lines = gsub("setRefClass", "methods::setRefClass",
-    wrapper.lines)
-  wrapper.lines = gsub("cacheMetaData", "methods::cacheMetaData",
-    wrapper.lines)
-  writeLines(wrapper.lines[-grep("dyn.load", wrapper.lines)], wrapper.file)
-  # load DLLs
-  for (dll in dllpath) {
-    dyn.load(dll, local = FALSE, now = TRUE)
-    if (!dll %in% sapply(getLoadedDLLs(), function(x) normalizePath(x[["path"]], mustWork = FALSE))) {
-      stop("Error loading HDFql shared library object ", dll)
-    } 
-  }
-  # load wrapper
-  wrapper = new.env(parent = globalenv())
-#  assign("hdfql_shared_library", hql.paths$sharedlib, envir = wrapper)
-  tryCatch(
-    sys.source(wrapper.file, envir = wrapper, toplevel.env = packageName()),
-#    eval(parse(wrapper.file), envir = wrapper),
-    error = function(e) {
-      stop("Failed to execute HDFql R wrapper.\n Additional Information:\n",
-       paste(e), call. = FALSE)
-    }
+
+  wrapper <- hql_initialize_wrapper(
+    installation[["wrapper"]],
+    dlls[[2L]][["name"]]
   )
-  assign("wrapper", wrapper, envir = hql)
-  invisible(NULL)
-}
 
-
-#' @describeIn hql_load Unload HDFql Library.
-#'
-#' @export
-hql_unload = function() {
-	if (hql_is_loaded()) {
-		dllpath = normalizePath(file.path(hql.paths$install,
-			hql.paths$dll), mustWork = TRUE)
-    for (dll in dllpath) {
-      dyn.unload(dll)
-      if (dll %in% sapply(getLoadedDLLs(), function(x) normalizePath(x[["path"]], mustWork = FALSE))) {
-        stop("Error unloading HDFql shared library object ", dll)
-      }
-    }
-		rm(list = "wrapper", envir = hql)
-	}
-  invisible(NULL)
+  # Publish a complete connection only after successful initialization.
+  .store$set(list(
+    loaded = TRUE,
+    path = directory,
+    libraries = libraries,
+    dlls = dlls,
+    wrapper = wrapper
+  ))
+  committed <- TRUE
+  invisible(directory)
 }
