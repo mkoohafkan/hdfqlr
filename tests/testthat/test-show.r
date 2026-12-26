@@ -35,7 +35,6 @@ test_that("SHOW DATA TYPE uses the documented keyword order", {
 
 
 test_that("SHOW DIMENSION reports the example dataset shape", {
-  skip_if_not_installed("bit64")
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))
@@ -46,7 +45,6 @@ test_that("SHOW DIMENSION reports the example dataset shape", {
 
 
 test_that("SHOW SIZE distinguishes dataset and file sizes", {
-  skip_if_not_installed("bit64")
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))

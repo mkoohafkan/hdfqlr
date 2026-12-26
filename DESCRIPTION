@@ -10,9 +10,9 @@ Description: Provides an interface to 'HDFql' <https://www.hdfql.com/>
 Depends: R (>= 3.4)
 Imports: 
     utils,
-    methods
+    methods,
+    bit64 (>= 4.8)
 Suggests: 
-    bit64 (>= 0.9),
     knitr (>= 1.22),
     ggplot2 (>= 3.2),
     microbenchmark (>= 1.4),
@@ -21,7 +21,7 @@ Suggests:
 SystemRequirements: HDFql (>= 2.1.0)
 License: GPL (>= 3)
 Encoding: UTF-8
-RoxygenNote: 7.2.3
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr
 URL: http://hydroecology.net/hdfqlr/
+Config/roxygen2/version: 8.1.2

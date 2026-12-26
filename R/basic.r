@@ -107,9 +107,6 @@ dtype_to_rtype <- function(dtype) {
     stop("No corresponding R type for HDFql data type ", dtype,
          call. = FALSE)
   }
-  if (identical(rtype, "integer64") && !requireNamespace("bit64", quietly = TRUE)) {
-    stop('Support for ', dtype, ' requires package "bit64".', call. = FALSE)
-  }
   rtype
 }
 
@@ -134,9 +131,6 @@ rtype_to_dtype <- function(rtype, stop.on.error = TRUE) {
            call. = FALSE)
     }
     return(NULL)
-  }
-  if (rtype == "integer64" && !requireNamespace("bit64", quietly = TRUE)) {
-    stop('Support for integer64 requires package "bit64".', call. = FALSE)
   }
   dtype
 }
