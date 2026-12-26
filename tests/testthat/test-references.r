@@ -7,10 +7,11 @@ test_that("explicit constant lookup uses the loaded wrapper", {
   expect_named(values, c("HDFQL_SUCCESS", "HDFQL_INT"))
   expect_identical(values[["HDFQL_SUCCESS"]], hql$HDFQL_SUCCESS)
   expect_identical(values[["HDFQL_INT"]], hql$HDFQL_INT)
-  expect_error(hql_constants("HDFQL_NOT_A_CONSTANT"),
-               "Missing HDFql constants")
-  expect_error(hql_constants(c("HDFQL_INT", "HDFQL_INT")),
-               "unique")
+  expect_error(
+    hql_constants("HDFQL_NOT_A_CONSTANT"),
+    "Missing HDFql constants"
+  )
+  expect_error(hql_constants(c("HDFQL_INT", "HDFQL_INT")), "unique")
   expect_error(hql_constants(NA_character_), "nonmissing")
 })
 
@@ -42,29 +43,46 @@ test_that("object, data type, and charset mappings resolve vendor constants", {
     expect_gt(length(mapping), 0L)
     expect_false(anyDuplicated(names(mapping)) > 0L)
     for (name in names(mapping)) {
-      expect_true(exists(name, envir = hql, inherits = FALSE), info = name)
-      expect_identical(mapping[[name]], get(name, envir = hql,
-                                            inherits = FALSE), info = name)
+      expect_true(
+        exists(name, envir = hql, inherits = FALSE),
+        info = name
+      )
+      expect_identical(
+        mapping[[name]],
+        get(name, envir = hql, inherits = FALSE),
+        info = name
+      )
     }
   }
-  expect_true(all(c("HDFQL_GROUP", "HDFQL_DATASET", "HDFQL_ATTRIBUTE") %in%
-                    names(hql_object_types())))
-  expect_true(all(c("HDFQL_INT", "HDFQL_DOUBLE", "HDFQL_CHAR") %in%
-                    names(hql_data_types())))
+  expect_true(all(
+    c("HDFQL_GROUP", "HDFQL_DATASET", "HDFQL_ATTRIBUTE") %in%
+      names(hql_object_types())
+  ))
+  expect_true(all(
+    c("HDFQL_INT", "HDFQL_DOUBLE", "HDFQL_CHAR") %in%
+      names(hql_data_types())
+  ))
 })
 
 
 test_that("error references include the native success and error codes", {
   hql <- hql_connection("wrapper")
   errors <- hql_error_types()
-  expected <- grep("^HDFQL_ERROR_", ls(hql, all.names = TRUE), value = TRUE)
+  expected <- grep(
+    "^HDFQL_ERROR_",
+    ls(hql, all.names = TRUE),
+    value = TRUE
+  )
 
   expect_true("HDFQL_SUCCESS" %in% names(errors))
   expect_setequal(names(errors), c("HDFQL_SUCCESS", expected))
   expect_identical(errors[["HDFQL_SUCCESS"]], hql$HDFQL_SUCCESS)
   for (name in names(errors)) {
-    expect_identical(errors[[name]], get(name, envir = hql,
-                                         inherits = FALSE), info = name)
+    expect_identical(
+      errors[[name]],
+      get(name, envir = hql, inherits = FALSE),
+      info = name
+    )
   }
 })
 
@@ -89,9 +107,14 @@ test_that("cursor references resolve to callable vendor functions", {
   cursors <- hql_data_cursors()
 
   expect_type(cursors, "list")
-  expect_true(all(c("HDFQL_INT", "HDFQL_DOUBLE", "HDFQL_CHAR") %in%
-                    names(cursors)))
+  expect_true(all(
+    c("HDFQL_INT", "HDFQL_DOUBLE", "HDFQL_CHAR") %in%
+      names(cursors)
+  ))
   expect_true(all(vapply(cursors, is.function, logical(1))))
   expect_identical(cursors[["HDFQL_INT"]], hql$hdfql_cursor_get_int)
-  expect_identical(cursors[["HDFQL_DOUBLE"]], hql$hdfql_cursor_get_double)
+  expect_identical(
+    cursors[["HDFQL_DOUBLE"]],
+    hql$hdfql_cursor_get_double
+  )
 })

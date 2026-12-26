@@ -1,8 +1,12 @@
 skip_if_no_hql()
 
 test_that("integer dataset reads through registered memory", {
-  exdata <- system.file("example", "exdata.h5",
-    package = "hdfqlr", mustWork = TRUE)
+  exdata <- system.file(
+    "example",
+    "exdata.h5",
+    package = "hdfqlr",
+    mustWork = TRUE
+  )
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))
@@ -21,8 +25,12 @@ test_that("integer dataset reads through registered memory", {
 
 
 test_that("transpose option changes array orientation", {
-  exdata <- system.file("example", "exdata.h5",
-    package = "hdfqlr", mustWork = TRUE)
+  exdata <- system.file(
+    "example",
+    "exdata.h5",
+    package = "hdfqlr",
+    mustWork = TRUE
+  )
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))
@@ -40,8 +48,12 @@ test_that("transpose option changes array orientation", {
 
 
 test_that("scalar float attribute can be read", {
-  exdata <- system.file("example", "exdata.h5",
-    package = "hdfqlr", mustWork = TRUE)
+  exdata <- system.file(
+    "example",
+    "exdata.h5",
+    package = "hdfqlr",
+    mustWork = TRUE
+  )
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))
@@ -53,8 +65,12 @@ test_that("scalar float attribute can be read", {
 
 
 test_that("missing datasets fail with a native error", {
-  exdata <- system.file("example", "exdata.h5",
-    package = "hdfqlr", mustWork = TRUE)
+  exdata <- system.file(
+    "example",
+    "exdata.h5",
+    package = "hdfqlr",
+    mustWork = TRUE
+  )
   hql <- hql_connection("wrapper")
   execute_hql(sprintf('USE READONLY FILE "%s"', exdata))
   withr::defer(execute_hql(sprintf('CLOSE FILE "%s"', exdata)))

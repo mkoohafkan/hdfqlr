@@ -1,6 +1,6 @@
 HQL_SUPPORTED_VERSIONS <- "2.6.0"
 
-HQL_ARCHIVE_URL = "https://www.hdfql.com/releases/"
+HQL_ARCHIVE_URL <- "https://www.hdfql.com/releases/"
 
 #' Supported HDFql Versions
 #'
@@ -34,7 +34,7 @@ hql_install_libs <- function(
     )
   }
 
-  version = match.arg(as.character(version), hql_supported_versions())
+  version <- match.arg(as.character(version), hql_supported_versions())
 
   platform <- hql_lib_platform()
 
@@ -80,7 +80,11 @@ hql_install_libs <- function(
   utils::unzip(archive, exdir = staging_path)
 
   # HDFql archives contain a top-level versioned directory.
-  extracted <- list.dirs(staging_path, recursive = FALSE, full.names = TRUE)
+  extracted <- list.dirs(
+    staging_path,
+    recursive = FALSE,
+    full.names = TRUE
+  )
   if (length(extracted) != 1L) {
     stop(
       "Unexpected directory structure in HDFql archive ",
@@ -91,7 +95,7 @@ hql_install_libs <- function(
   }
 
   # find lib files
-  lib_files = list(
+  lib_files <- list(
     c_library = list.files(
       file.path(extracted, "lib"),
       pattern = paste0("^", platform$c_library, "$"),
@@ -111,7 +115,6 @@ hql_install_libs <- function(
       full.names = TRUE
     )
   )
-
 
   # Prepare installation
   candidate <- tempfile("hdfql-candidate-")

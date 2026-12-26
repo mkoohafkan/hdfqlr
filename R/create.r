@@ -9,11 +9,22 @@
 #'
 #' @keywords internal
 hql_create_group <- function(path, use = FALSE, truncate = FALSE) {
-  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
   stopifnot(is.logical(use), length(use) == 1L, !is.na(use))
-  stopifnot(is.logical(truncate), length(truncate) == 1L, !is.na(truncate))
-  action <- paste(c("CREATE", if (truncate) "TRUNCATE",
-                    if (use) "AND USE", "GROUP"), collapse = " ")
+  stopifnot(
+    is.logical(truncate),
+    length(truncate) == 1L,
+    !is.na(truncate)
+  )
+  action <- paste(
+    c("CREATE", if (truncate) "TRUNCATE", if (use) "AND USE", "GROUP"),
+    collapse = " "
+  )
   script <- sprintf('%s "%s"', action, path)
   execute_hql(script)
   invisible(path)
@@ -28,7 +39,12 @@ hql_create_group <- function(path, use = FALSE, truncate = FALSE) {
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_dataset <- function(path, dtype, dims = NULL, truncate = FALSE) {
+hql_create_dataset <- function(
+  path,
+  dtype,
+  dims = NULL,
+  truncate = FALSE
+) {
   hql_create_typed_object("DATASET", path, dtype, dims, truncate)
 }
 
@@ -39,7 +55,12 @@ hql_create_dataset <- function(path, dtype, dims = NULL, truncate = FALSE) {
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_attribute <- function(path, dtype, dims = NULL, truncate = FALSE) {
+hql_create_attribute <- function(
+  path,
+  dtype,
+  dims = NULL,
+  truncate = FALSE
+) {
   hql_create_typed_object("ATTRIBUTE", path, dtype, dims, truncate)
 }
 
@@ -51,25 +72,55 @@ hql_create_attribute <- function(path, dtype, dims = NULL, truncate = FALSE) {
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_typed_object <- function(kind, path, dtype, dims = NULL,
-                                    truncate = FALSE) {
+hql_create_typed_object <- function(
+  kind,
+  path,
+  dtype,
+  dims = NULL,
+  truncate = FALSE
+) {
   kind <- match.arg(kind, c("DATASET", "ATTRIBUTE"))
-  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
-  stopifnot(is.logical(truncate), length(truncate) == 1L, !is.na(truncate))
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.logical(truncate),
+    length(truncate) == 1L,
+    !is.na(truncate)
+  )
   stopifnot(is.character(dtype), length(dtype) == 1L, !is.na(dtype))
   dtype <- toupper(dtype)
   dtype <- sub("^HDFQL_", "", dtype)
-  supported <- c("TINYINT", "UNSIGNED_TINYINT", "SMALLINT",
-                 "UNSIGNED_SMALLINT", "INT", "UNSIGNED_INT", "BIGINT",
-                 "UNSIGNED_BIGINT", "FLOAT", "DOUBLE", "CHAR", "VARCHAR")
+  supported <- c(
+    "TINYINT",
+    "UNSIGNED_TINYINT",
+    "SMALLINT",
+    "UNSIGNED_SMALLINT",
+    "INT",
+    "UNSIGNED_INT",
+    "BIGINT",
+    "UNSIGNED_BIGINT",
+    "FLOAT",
+    "DOUBLE",
+    "CHAR",
+    "VARCHAR"
+  )
   if (!dtype %in% supported) {
     stop("Unsupported HDFql creation data type: ", dtype, call. = FALSE)
   }
   dtype <- gsub("_", " ", dtype, fixed = TRUE)
   if (!is.null(dims)) {
-    if (!is.numeric(dims) || !length(dims) || anyNA(dims) ||
-        any(!is.finite(dims)) || any(dims < 1) ||
-        any(dims != floor(dims))) {
+    if (
+      !is.numeric(dims) ||
+        !length(dims) ||
+        anyNA(dims) ||
+        any(!is.finite(dims)) ||
+        any(dims < 1) ||
+        any(dims != floor(dims))
+    ) {
       stop("`dims` must contain positive whole numbers.", call. = FALSE)
     }
     dtype <- paste0(dtype, "(", paste(dims, collapse = ", "), ")")

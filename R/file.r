@@ -6,7 +6,12 @@
 #'
 #' @keywords internal
 hql_create_file <- function(path, use = TRUE) {
-  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
   stopifnot(is.logical(use), length(use) == 1L, !is.na(use))
   verb <- if (use) "CREATE AND USE FILE" else "CREATE FILE"
   script <- sprintf('%s "%s"', verb, path)
@@ -23,8 +28,17 @@ hql_create_file <- function(path, use = TRUE) {
 #'
 #' @keywords internal
 hql_use_file <- function(path, readonly = FALSE) {
-  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
-  stopifnot(is.logical(readonly), length(readonly) == 1L, !is.na(readonly))
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.logical(readonly),
+    length(readonly) == 1L,
+    !is.na(readonly)
+  )
   verb <- if (readonly) "USE READONLY FILE" else "USE FILE"
   script <- sprintf('%s "%s"', verb, path)
   execute_hql(script)

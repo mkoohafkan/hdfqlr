@@ -10,7 +10,7 @@
 #' \itemize{
 #'   \item `hdfqlr.dir`: The HDFql install directory.
 #' }
-#' Alternatively, the HDFql install directory can be saved to an 
+#' Alternatively, the HDFql install directory can be saved to an
 #' environment variable `HDFQL_DIR`.
 #'
 #' @docType package

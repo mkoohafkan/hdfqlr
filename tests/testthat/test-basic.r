@@ -33,8 +33,12 @@ test_that("memory execution returns native errors when requested", {
   with_hql_file(tf, {
     script <- 'SELECT FROM DATASET "missing_dataset"'
     expect_error(execute_with_memory(script, integer(1), "INTO"))
-    status <- execute_with_memory(script, integer(1), "INTO",
-                                  stop.on.error = FALSE)
+    status <- execute_with_memory(
+      script,
+      integer(1),
+      "INTO",
+      stop.on.error = FALSE
+    )
     expect_type(status, "integer")
     expect_false(status == hql_connection("wrapper")$HDFQL_SUCCESS)
   })
@@ -72,7 +76,10 @@ test_that("character byte conversion preserves padding and UTF-8 bytes", {
   expect_error(int_to_char(c(65L, 256L)), "byte values")
   bytes <- char_to_int(c("A", "BC"), width = 3L)
   expect_identical(dim(bytes), c(3L, 2L))
-  expect_identical(apply(bytes, 2L, int_to_char, trim = TRUE), c("A", "BC"))
+  expect_identical(
+    apply(bytes, 2L, int_to_char, trim = TRUE),
+    c("A", "BC")
+  )
   expect_error(char_to_int("long", width = 2L), "accommodate")
   expect_error(char_to_int(NA_character_), "without missing")
 })

@@ -41,7 +41,8 @@ hql_lib_platform <- function() {
 
   stop(
     "No supported serial HDFql archive for this operating system ",
-    "and architecture: ", paste(os, bits, "bit"),
+    "and architecture: ",
+    paste(os, bits, "bit"),
     call. = FALSE
   )
 }
@@ -57,13 +58,12 @@ hql_lib_default_dir <- function() {
     if (!nzchar(user_dir)) {
       user_dir <- path.expand("~")
     }
-    lib_path = file.path(user_dir, "hdfqlr", "lib")
+    lib_path <- file.path(user_dir, "hdfqlr", "lib")
   } else {
-    lib_path = file.path(path.expand("~"), ".hdfqlr", "lib")
+    lib_path <- file.path(path.expand("~"), ".hdfqlr", "lib")
   }
 
   normalizePath(lib_path, winslash = "/", mustWork = FALSE)
-
 }
 
 
@@ -77,12 +77,11 @@ hql_lib_default_dir <- function() {
 #'   libraries and R wrapper.
 #' @keywords internal
 hql_lib_validate <- function(path) {
-
   if (
     !is.character(path) ||
-    length(path) != 1L ||
-    is.na(path) ||
-    !nzchar(path)
+      length(path) != 1L ||
+      is.na(path) ||
+      !nzchar(path)
   ) {
     stop(
       "`path` must be a nonempty character scalar.",
@@ -112,8 +111,11 @@ hql_lib_validate <- function(path) {
     wrapper = "HDFql.R"
   )
 
-  paths <- normalizePath(file.path(path, files),
-    winslash = "/", mustWork = FALSE)
+  paths <- normalizePath(
+    file.path(path, files),
+    winslash = "/",
+    mustWork = FALSE
+  )
   names(paths) <- names(files)
 
   missing <- !file.exists(paths)

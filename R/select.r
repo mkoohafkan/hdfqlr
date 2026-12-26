@@ -11,10 +11,25 @@
 #' @return An R vector or array.
 #'
 #' @keywords internal
-get_data <- function(path, otype = NULL, transpose = TRUE, parallel = FALSE) {
-  stopifnot(is.logical(transpose), length(transpose) == 1L, !is.na(transpose))
-  stopifnot(is.logical(parallel), length(parallel) == 1L, !is.na(parallel))
-  if (!is.null(otype)) otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
+get_data <- function(
+  path,
+  otype = NULL,
+  transpose = TRUE,
+  parallel = FALSE
+) {
+  stopifnot(
+    is.logical(transpose),
+    length(transpose) == 1L,
+    !is.na(transpose)
+  )
+  stopifnot(
+    is.logical(parallel),
+    length(parallel) == 1L,
+    !is.na(parallel)
+  )
+  if (!is.null(otype)) {
+    otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
+  }
   dtype <- get_data_type(path, otype)
   if (dtype %in% c("HDFQL_CHAR", "HDFQL_VARCHAR")) {
     return(get_char_data(path, otype, parallel = parallel))
@@ -22,8 +37,11 @@ get_data <- function(path, otype = NULL, transpose = TRUE, parallel = FALSE) {
   rtype <- dtype_to_rtype(dtype)
   dims <- get_dimension(path, otype)
   shape <- as.numeric(dims)
-  if (any(!is.finite(shape)) || any(shape < 0) ||
-      prod(shape) > .Machine$integer.max) {
+  if (
+    any(!is.finite(shape)) ||
+      any(shape < 0) ||
+      prod(shape) > .Machine$integer.max
+  ) {
     stop("Unsupported HDFql object dimensions.", call. = FALSE)
   }
   n <- if (length(shape)) prod(shape) else 1L
@@ -32,13 +50,21 @@ get_data <- function(path, otype = NULL, transpose = TRUE, parallel = FALSE) {
   } else {
     values <- vector(rtype, n)
   }
-  if (length(shape)) dim(values) <- rev(as.integer(shape))
+  if (length(shape)) {
+    dim(values) <- rev(as.integer(shape))
+  }
 
   qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
-  script <- sprintf('SELECT FROM %s"%s"%s', qualifier, path,
-                    if (parallel) " IN PARALLEL" else "")
+  script <- sprintf(
+    'SELECT FROM %s"%s"%s',
+    qualifier,
+    path,
+    if (parallel) " IN PARALLEL" else ""
+  )
   out <- execute_with_memory(script, values, "INTO")
-  if (length(shape) > 1L && transpose) out <- aperm(out)
+  if (length(shape) > 1L && transpose) {
+    out <- aperm(out)
+  }
   out
 }
 
@@ -50,10 +76,20 @@ get_data <- function(path, otype = NULL, transpose = TRUE, parallel = FALSE) {
 #'
 #' @keywords internal
 get_char_data <- function(path, otype = NULL, parallel = FALSE) {
-  stopifnot(is.logical(parallel), length(parallel) == 1L, !is.na(parallel))
-  if (!is.null(otype)) otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
+  stopifnot(
+    is.logical(parallel),
+    length(parallel) == 1L,
+    !is.na(parallel)
+  )
+  if (!is.null(otype)) {
+    otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
+  }
   qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
-  script <- sprintf('SELECT FROM %s"%s"%s', qualifier, path,
-                    if (parallel) " IN PARALLEL" else "")
+  script <- sprintf(
+    'SELECT FROM %s"%s"%s',
+    qualifier,
+    path,
+    if (parallel) " IN PARALLEL" else ""
+  )
   get_cursor_values(script)
 }

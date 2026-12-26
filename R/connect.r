@@ -122,17 +122,24 @@ hql_load <- function(path = hql_lib_default_dir()) {
 
   dlls <- list()
   committed <- FALSE
-  on.exit({
-    if (!committed) {
-      for (dll in rev(dlls)) {
-        try(dyn.unload(dll[["path"]]), silent = TRUE)
+  on.exit(
+    {
+      if (!committed) {
+        for (dll in rev(dlls)) {
+          try(dyn.unload(dll[["path"]]), silent = TRUE)
+        }
       }
-    }
-  }, add = TRUE)
+    },
+    add = TRUE
+  )
 
   # The native C library must be loaded before the R wrapper library.
   for (lib in libraries) {
-    dlls[[length(dlls) + 1L]] <- dyn.load(lib, local = FALSE, now = TRUE)
+    dlls[[length(dlls) + 1L]] <- dyn.load(
+      lib,
+      local = FALSE,
+      now = TRUE
+    )
   }
 
   wrapper <- hql_initialize_wrapper(

@@ -1,4 +1,4 @@
-.onAttach = function(libname, pkgname) {
+.onAttach <- function(libname, pkgname) {
   if (!isTRUE(getOption("hql.autoload", FALSE))) {
     packageStartupMessage("Run hql_load() to initialize.")
     return(invisible())

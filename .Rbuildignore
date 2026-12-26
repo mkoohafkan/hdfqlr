@@ -26,3 +26,6 @@ _not_implemented
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^air.toml$
+^\.vscode$
+^[.]?air[.]toml$

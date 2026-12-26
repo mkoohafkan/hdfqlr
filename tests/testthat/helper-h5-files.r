@@ -38,20 +38,26 @@ defer_hql_cleanup <- function(files, envir = parent.frame()) {
     priority = "last"
   )
 
-  withr::defer({
-    for (file in rev(files)) {
-      script <- sprintf('CLOSE FILE "%s"', file)
-      status <- hql$hdfql_execute(script)
+  withr::defer(
+    {
+      for (file in rev(files)) {
+        script <- sprintf('CLOSE FILE "%s"', file)
+        status <- hql$hdfql_execute(script)
 
-      if (status != hql$HDFQL_SUCCESS) {
-        warning(
-          "Failed to close HDFql file '", file, "': ",
-          hql$hdfql_error_get_message(),
-          call. = FALSE
-        )
+        if (status != hql$HDFQL_SUCCESS) {
+          warning(
+            "Failed to close HDFql file '",
+            file,
+            "': ",
+            hql$hdfql_error_get_message(),
+            call. = FALSE
+          )
+        }
       }
-    }
-  }, envir = envir, priority = "first")
+    },
+    envir = envir,
+    priority = "first"
+  )
 
   invisible(NULL)
 }

@@ -8,7 +8,9 @@ get_object_type <- function(path) {
   script <- sprintf('SHOW TYPE "%s"', path)
   value <- execute_with_memory(script, integer(1L), "INTO")
   type <- get_key(value[[1L]], hql_object_types(), TRUE)
-  if (is.null(type)) stop("Unknown HDFql object type.", call. = FALSE)
+  if (is.null(type)) {
+    stop("Unknown HDFql object type.", call. = FALSE)
+  }
   type
 }
 
@@ -21,11 +23,17 @@ get_object_type <- function(path) {
 #'
 #' @keywords internal
 get_data_type <- function(path, otype = NULL) {
-  qualifier <- if (is.null(otype)) "" else paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  qualifier <- if (is.null(otype)) {
+    ""
+  } else {
+    paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  }
   script <- sprintf('SHOW DATA TYPE%s "%s"', qualifier, path)
   value <- execute_with_memory(script, integer(1L), "INTO")
   type <- get_key(value[[1L]], hql_data_types(), TRUE)
-  if (is.null(type)) stop("Unknown HDFql data type.", call. = FALSE)
+  if (is.null(type)) {
+    stop("Unknown HDFql data type.", call. = FALSE)
+  }
   type
 }
 
@@ -39,8 +47,17 @@ get_data_type <- function(path, otype = NULL) {
 #' @keywords internal
 get_dimension <- function(path, otype = NULL, max = FALSE) {
   stopifnot(is.logical(max), length(max) == 1L, !is.na(max))
-  qualifier <- if (is.null(otype)) "" else paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
-  script <- sprintf('SHOW %sDIMENSION%s "%s"', if (max) "MAX " else "", qualifier, path)
+  qualifier <- if (is.null(otype)) {
+    ""
+  } else {
+    paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  }
+  script <- sprintf(
+    'SHOW %sDIMENSION%s "%s"',
+    if (max) "MAX " else "",
+    qualifier,
+    path
+  )
   get_cursor_values(script)
 }
 
@@ -52,12 +69,18 @@ get_dimension <- function(path, otype = NULL, max = FALSE) {
 #'
 #' @keywords internal
 get_charset <- function(path, otype = NULL) {
-  qualifier <- if (is.null(otype)) "" else paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  qualifier <- if (is.null(otype)) {
+    ""
+  } else {
+    paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  }
   script <- sprintf('SHOW CHARSET%s "%s"', qualifier, path)
   value <- execute_with_memory(script, integer(1L), "INTO")
   mapping <- c(hql_charsets(), hql_constants("HDFQL_UNDEFINED"))
   type <- get_key(value[[1L]], mapping, TRUE)
-  if (is.null(type)) stop("Unknown HDFql character set.", call. = FALSE)
+  if (is.null(type)) {
+    stop("Unknown HDFql character set.", call. = FALSE)
+  }
   type
 }
 
@@ -69,10 +92,16 @@ get_charset <- function(path, otype = NULL) {
 #'
 #' @keywords internal
 get_size <- function(path, otype = NULL) {
-  qualifier <- if (is.null(otype)) "" else paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  qualifier <- if (is.null(otype)) {
+    ""
+  } else {
+    paste0(" ", match.arg(otype, c("DATASET", "ATTRIBUTE")))
+  }
   script <- sprintf('SHOW SIZE%s "%s"', qualifier, path)
   values <- get_cursor_values(script)
-  if (length(values) != 1L) stop("Expected one HDFql object size.", call. = FALSE)
+  if (length(values) != 1L) {
+    stop("Expected one HDFql object size.", call. = FALSE)
+  }
   values[[1L]]
 }
 
@@ -84,9 +113,15 @@ get_size <- function(path, otype = NULL) {
 #'
 #' @keywords internal
 get_file_size <- function(path = NULL) {
-  script <- if (is.null(path)) "SHOW FILE SIZE" else sprintf('SHOW FILE SIZE "%s"', path)
+  script <- if (is.null(path)) {
+    "SHOW FILE SIZE"
+  } else {
+    sprintf('SHOW FILE SIZE "%s"', path)
+  }
   values <- get_cursor_values(script)
-  if (length(values) != 1L) stop("Expected one HDFql file size.", call. = FALSE)
+  if (length(values) != 1L) {
+    stop("Expected one HDFql file size.", call. = FALSE)
+  }
   values[[1L]]
 }
 
@@ -100,7 +135,10 @@ get_attr_names <- function(path = NULL) {
   if (is.null(path)) {
     script <- "SHOW ATTRIBUTE"
   } else {
-    script <- sprintf('SHOW ATTRIBUTE "%s"', paste0(sub('/$', '', path), '/'))
+    script <- sprintf(
+      'SHOW ATTRIBUTE "%s"',
+      paste0(sub('/$', '', path), '/')
+    )
   }
   get_cursor_values(script)
 }

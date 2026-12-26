@@ -29,9 +29,13 @@ execute_hql <- function(script, stop.on.error = TRUE) {
 #'   otherwise, or the native status on failure if stop.on.error is FALSE.
 #'
 #' @keywords internal
-execute_with_memory <- function(script, variable = NULL,
-                                direction = c("INTO", "FROM"), suffix = NULL,
-                                stop.on.error = TRUE) {
+execute_with_memory <- function(
+  script,
+  variable = NULL,
+  direction = c("INTO", "FROM"),
+  suffix = NULL,
+  stop.on.error = TRUE
+) {
   hql <- hql_connection("wrapper")
   if (!is.null(variable)) {
     direction <- match.arg(direction)
@@ -46,7 +50,9 @@ execute_with_memory <- function(script, variable = NULL,
     }
     script <- paste(script, sprintf("%s MEMORY %s", direction, number))
   }
-  if (!is.null(suffix)) script <- paste(script, suffix)
+  if (!is.null(suffix)) {
+    script <- paste(script, suffix)
+  }
   status <- hql$hdfql_execute(script)
   if (status != hql$HDFQL_SUCCESS) {
     if (isTRUE(stop.on.error)) {
@@ -54,7 +60,9 @@ execute_with_memory <- function(script, variable = NULL,
     }
     return(status)
   }
-  if (!is.null(variable) && direction == "INTO") return(variable)
+  if (!is.null(variable) && direction == "INTO") {
+    return(variable)
+  }
   invisible(NULL)
 }
 
@@ -69,15 +77,27 @@ get_cursor_values <- function(script) {
   hql <- hql_connection("wrapper")
   execute_hql(script)
   count <- hql$hdfql_cursor_get_count()
-  if (length(count) != 1L || is.na(count) || count < 0 ||
-      count != floor(count) || count > .Machine$integer.max) {
+  if (
+    length(count) != 1L ||
+      is.na(count) ||
+      count < 0 ||
+      count != floor(count) ||
+      count > .Machine$integer.max
+  ) {
     stop("Invalid HDFql cursor count.", call. = FALSE)
   }
-  dtype <- get_key(hql$hdfql_cursor_get_data_type(), hql_data_types(), TRUE)
-  if (is.null(dtype)) stop("Unknown HDFql cursor data type.", call. = FALSE)
+  dtype <- get_key(
+    hql$hdfql_cursor_get_data_type(),
+    hql_data_types(),
+    TRUE
+  )
+  if (is.null(dtype)) {
+    stop("Unknown HDFql cursor data type.", call. = FALSE)
+  }
   getter <- get_key(dtype, hql_data_cursors())
-  if (is.null(getter)) stop("Unsupported HDFql cursor data type: ", dtype,
-                            call. = FALSE)
+  if (is.null(getter)) {
+    stop("Unsupported HDFql cursor data type: ", dtype, call. = FALSE)
+  }
   rtype <- dtype_to_rtype(dtype)
   if (rtype == "integer64") {
     out <- bit64::as.integer64(rep(0, count))
@@ -104,8 +124,11 @@ get_cursor_values <- function(script) {
 dtype_to_rtype <- function(dtype) {
   rtype <- get_key(dtype, hql_Rtypes())
   if (is.null(rtype)) {
-    stop("No corresponding R type for HDFql data type ", dtype,
-         call. = FALSE)
+    stop(
+      "No corresponding R type for HDFql data type ",
+      dtype,
+      call. = FALSE
+    )
   }
   rtype
 }
@@ -119,16 +142,26 @@ dtype_to_rtype <- function(dtype) {
 #'
 #' @keywords internal
 rtype_to_dtype <- function(rtype, stop.on.error = TRUE) {
-  defaults <- c(integer = "HDFQL_INT", double = "HDFQL_DOUBLE",
-                integer64 = "HDFQL_BIGINT", character = "HDFQL_CHAR")
+  defaults <- c(
+    integer = "HDFQL_INT",
+    double = "HDFQL_DOUBLE",
+    integer64 = "HDFQL_BIGINT",
+    character = "HDFQL_CHAR"
+  )
   if (length(rtype) != 1L || is.na(rtype) || !is.character(rtype)) {
-    stop("`rtype` must be one nonmissing character value.", call. = FALSE)
+    stop(
+      "`rtype` must be one nonmissing character value.",
+      call. = FALSE
+    )
   }
   dtype <- unname(defaults[rtype])
   if (length(dtype) == 0L || is.na(dtype)) {
     if (isTRUE(stop.on.error)) {
-      stop("No corresponding HDFql data type for R type ", rtype,
-           call. = FALSE)
+      stop(
+        "No corresponding HDFql data type for R type ",
+        rtype,
+        call. = FALSE
+      )
     }
     return(NULL)
   }
@@ -144,7 +177,9 @@ rtype_to_dtype <- function(rtype, stop.on.error = TRUE) {
 #'
 #' @keywords internal
 int_to_char <- function(x, trim = FALSE) {
-  if (!is.numeric(x) || anyNA(x) || any(x < 0 | x > 255 | x != trunc(x))) {
+  if (
+    !is.numeric(x) || anyNA(x) || any(x < 0 | x > 255 | x != trunc(x))
+  ) {
     stop("`x` must contain byte values from 0 to 255.", call. = FALSE)
   }
   bytes <- as.raw(x)
@@ -164,14 +199,27 @@ int_to_char <- function(x, trim = FALSE) {
 #' @keywords internal
 char_to_int <- function(x, width = NULL) {
   if (!is.character(x) || anyNA(x)) {
-    stop("`x` must be a character vector without missing values.", call. = FALSE)
+    stop(
+      "`x` must be a character vector without missing values.",
+      call. = FALSE
+    )
   }
   encoded <- lapply(enc2utf8(x), charToRaw)
   sizes <- lengths(encoded)
-  if (is.null(width)) width <- max(c(0L, sizes))
-  if (length(width) != 1L || is.na(width) || !is.numeric(width) ||
-      width < max(c(0L, sizes)) || width != floor(width)) {
-    stop("`width` must accommodate every encoded string.", call. = FALSE)
+  if (is.null(width)) {
+    width <- max(c(0L, sizes))
+  }
+  if (
+    length(width) != 1L ||
+      is.na(width) ||
+      !is.numeric(width) ||
+      width < max(c(0L, sizes)) ||
+      width != floor(width)
+  ) {
+    stop(
+      "`width` must accommodate every encoded string.",
+      call. = FALSE
+    )
   }
   out <- matrix(32L, nrow = as.integer(width), ncol = length(x))
   for (i in seq_along(encoded)) {
