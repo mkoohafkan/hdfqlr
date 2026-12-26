@@ -17,9 +17,15 @@ test_that("files can be created without opening and subsequently used", {
   withr::defer(unlink(tf), priority = "last")
   withr::defer(try(hql_close_file(), silent = TRUE), priority = "first")
 
-  expect_identical(hql_create_file(tf, use = FALSE), tf)
+  expect_identical(
+    hql_create_file(tf, use = FALSE),
+    tf
+  )
   expect_true(file.exists(tf))
-  expect_identical(hql_use_file(tf), tf)
+  expect_identical(
+    hql_use_file(tf),
+    tf
+  )
   expect_null(hql_close_file())
 })
 
@@ -31,7 +37,10 @@ test_that("read-only access prevents modification", {
 
   hql_create_file(tf)
   hql_close_file()
-  expect_identical(hql_use_file(tf, readonly = TRUE), tf)
+  expect_identical(
+    hql_use_file(tf, readonly = TRUE),
+    tf
+  )
   script <- 'CREATE GROUP "should_not_exist"'
   expect_error(execute_hql(script))
   expect_null(hql_close_file())

@@ -3,7 +3,10 @@ skip_if_no_hql()
 test_that("groups can be created, including nested groups", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    expect_identical(hql_create_group("parent/child"), "parent/child")
+    expect_identical(
+      hql_create_group("parent/child"),
+      "parent/child"
+    )
     expect_error(hql_create_group("parent/child"))
     expect_identical(
       hql_create_group("parent/child", truncate = TRUE),
@@ -16,7 +19,10 @@ test_that("groups can be created, including nested groups", {
 test_that("datasets can be created with scalar and array types", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    expect_identical(hql_create_dataset("scalar", "INT"), "scalar")
+    expect_identical(
+      hql_create_dataset("scalar", "INT"),
+      "scalar"
+    )
     expect_identical(
       hql_create_dataset("matrix", "DOUBLE", c(2L, 3L)),
       "matrix"
@@ -40,6 +46,7 @@ test_that("attributes can be created on groups and datasets", {
   with_hql_file(tf, {
     hql_create_group("group")
     hql_create_dataset("group/data", "INT", 3L)
+
     expect_identical(
       hql_create_attribute("group/flag", "INT"),
       "group/flag"
