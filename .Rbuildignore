@@ -14,11 +14,8 @@ README.md
 ^\.Rproj\.user$
 test
 _not_implemented
-^_build_vignette.r$
-^vignettes/_quickstart.rmd$
-^vignettes/_benchmark.rmd$
-^vignettes/_lowlevel.rmd$
-
+^vignettes/figure$
+^vignettes/_.*\.(r|rmd)$
 ^inst/example/_build_exdata.r$
 
 # for travis
