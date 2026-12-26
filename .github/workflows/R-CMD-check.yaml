@@ -83,7 +83,7 @@ jobs:
           curl -fsSL "$archive_url" -o "$work_dir/hdfql.zip"
           unzip -q "$work_dir/hdfql.zip" -d "$work_dir"
       
-          extracted_dir="$work_dir/HDFql-${HDFQL_VERSION}"
+          extracted_dir="$work_dir/hdfql-${HDFQL_VERSION}"
       
           find "$extracted_dir/lib" -type f -name "$c_library" -exec cp {} "$install_dir/" \;
           find "$extracted_dir" -type f -name "$wrapper_library" -exec cp {} "$install_dir/" \;
