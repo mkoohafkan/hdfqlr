@@ -44,6 +44,58 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      - name: Download and install HDFql
+        env:
+          HDFQL_VERSION: "2.6.0"
+        run: |
+          set -euo pipefail
+      
+          case "$RUNNER_OS" in
+            Linux)
+              archive_platform="Linux64"
+              c_library="libHDFql.so"
+              wrapper_library="libHDFqlR.so"
+              install_dir="$HOME/.hdfqlr/lib"
+              ;;
+            Windows)
+              archive_platform="Windows64"
+              c_library="HDFql_dll.dll"
+              wrapper_library="HDFqlR.dll"
+              install_dir="$LOCALAPPDATA/hdfqlr/lib"
+              ;;
+            macOS)
+              archive_platform="Darwin64"
+              c_library="libHDFql.dylib"
+              wrapper_library="libHDFqlR.dylib"
+              install_dir="$HOME/.hdfqlr/lib"
+              ;;
+            *)
+              echo "Unsupported runner OS: $RUNNER_OS" >&2
+              exit 1
+              ;;
+          esac
+      
+          archive_name="HDFql-${HDFQL_VERSION}_${archive_platform}.zip"
+          archive_url="https://www.hdfql.com/releases/${HDFQL_VERSION}/${archive_name}"
+          work_dir="${RUNNER_TEMP}/hdfql-install"
+      
+          mkdir -p "$work_dir" "$install_dir"
+          curl -fsSL "$archive_url" -o "$work_dir/hdfql.zip"
+          unzip -q "$work_dir/hdfql.zip" -d "$work_dir"
+      
+          extracted_dir="$work_dir/HDFql-${HDFQL_VERSION}"
+      
+          find "$extracted_dir/lib" -type f -name "$c_library" -exec cp {} "$install_dir/" \;
+          find "$extracted_dir" -type f -name "$wrapper_library" -exec cp {} "$install_dir/" \;
+          find "$extracted_dir" -type f -name "HDFql.R" -exec cp {} "$install_dir/" \;
+      
+          test -f "$install_dir/$c_library"
+          test -f "$install_dir/$wrapper_library"
+          test -f "$install_dir/HDFql.R"
+      
+          echo "HDFQL_LIB_DIR=$install_dir" >> "$GITHUB_ENV"
+        shell: bash
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
