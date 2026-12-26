@@ -2,21 +2,33 @@
 % Please edit documentation in R/connect.r
 \name{hql_load}
 \alias{hql_load}
-\alias{hql_unload}
 \title{Load HDFql DLLs}
 \usage{
-hql_load(path)
-
-hql_unload()
+hql_load(path = hql_lib_default_dir())
 }
 \arguments{
-\item{path}{The path to the HDFql installation.}
+\item{path}{Installation directory containing the HDFql libraries and
+\code{HDFql.R}. Defaults to \code{\link[=hql_lib_default_dir]{hql_lib_default_dir()}}.}
+}
+\value{
+Invisibly, the normalized installation directory.
 }
 \description{
-Load the HDFql library.
+Load the native HDFql library and its R wrapper from a user installation.
+The wrapper definitions are initialized privately without executing the
+vendor wrapper's library-loading section.
 }
-\section{Functions}{
-\itemize{
-\item \code{hql_unload()}: Unload HDFql Library.
-
-}}
+\details{
+Install the libraries with \code{\link[=hql_install_libs]{hql_install_libs()}} first.
+Calling this function repeatedly for the same installation is harmless.
+Switching installations in the same R session is not supported.
+Libraries are intentionally kept loaded while the R session is running,
+because native cursor finalizers may still need them.
+}
+\examples{
+\dontrun{
+hql_install_libs()
+hql_load()
+hql_is_loaded()
+}
+}

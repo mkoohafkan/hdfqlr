@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.r
 \name{execute_with_memory}
 \alias{execute_with_memory}
-\title{Execute With Memory}
+\title{Execute an HDFql Statement with Registered Memory}
 \usage{
 execute_with_memory(
   script,
@@ -13,25 +13,21 @@ execute_with_memory(
 )
 }
 \arguments{
-\item{script}{The HDFQL operation to execute.
-Do not include \code{FROM} or \code{INTO} statements.}
+\item{script}{Statement without a FROM/INTO MEMORY clause.}
 
-\item{variable}{if not \code{NULL}, the variable to register for this operation.}
+\item{variable}{Optional R vector or array to register.}
 
-\item{direction}{Either \code{"FROM"} or \code{"INTO"}. Ignored if \code{variable}
-is \code{NULL}.}
+\item{direction}{Either INTO (read) or FROM (write).}
 
-\item{suffix}{Additional script specifications. This can be used for
-post-processing (for SELECT operations) or for writing raw values
-(for INSERT operations).}
+\item{suffix}{Optional trailing statement fragment.}
 
-\item{stop.on.error}{If \code{TRUE}, return an error message if script
-fails. If \code{FALSE}, return the HDFql error value.}
+\item{stop.on.error}{Stop on a non-success status; otherwise return it.}
 }
 \value{
-The script output, or \code{NULL}.
+The populated variable for INTO, invisibly NULL for success
+otherwise, or the native status on failure if stop.on.error is FALSE.
 }
 \description{
-Generic helper for executing HDFql operations using memory.
+Execute an HDFql Statement with Registered Memory
 }
 \keyword{internal}

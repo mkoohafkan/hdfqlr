@@ -2,17 +2,19 @@
 % Please edit documentation in R/basic.r
 \name{rtype_to_dtype}
 \alias{rtype_to_dtype}
-\title{R Type to HDF Data Type}
+\title{Convert an R Storage Type to a Default HDFql Data Type}
 \usage{
 rtype_to_dtype(rtype, stop.on.error = TRUE)
 }
 \arguments{
-\item{rtype}{The R class.}
+\item{rtype}{R storage type name.}
+
+\item{stop.on.error}{Stop if no mapping is available.}
 }
 \value{
-The equivalent HDF data type, or \code{NULL} if not found.
+HDFql data type name, or NULL.
 }
 \description{
-R Type to HDF Data Type
+Convert an R Storage Type to a Default HDFql Data Type
 }
 \keyword{internal}

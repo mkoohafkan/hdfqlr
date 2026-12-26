@@ -2,19 +2,19 @@
 % Please edit documentation in R/basic.r
 \name{int_to_char}
 \alias{int_to_char}
-\title{HDF Integer Output to Character}
+\title{Convert HDFql Character Bytes to a String}
 \usage{
 int_to_char(x, trim = FALSE)
 }
 \arguments{
-\item{x}{An integer array.}
+\item{x}{Integer vector of byte values.}
 
-\item{trim}{If \code{TRUE}, trim whitespace from the character data.}
+\item{trim}{Trim leading and trailing whitespace.}
 }
 \value{
-A character array.
+Character scalar.
 }
 \description{
-Convert integer data from an HDF file to characters.
+Convert HDFql Character Bytes to a String
 }
 \keyword{internal}

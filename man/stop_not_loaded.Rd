@@ -6,7 +6,10 @@
 \usage{
 stop_not_loaded()
 }
+\value{
+Invisibly \code{NULL} on success.
+}
 \description{
-Return an error if the HDFql library is not loaded.
+Stop if HDFql has not been loaded.
 }
 \keyword{internal}

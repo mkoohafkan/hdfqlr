@@ -2,8 +2,8 @@
 % Please edit documentation in R/package.r
 \docType{package}
 \name{hdfqlr}
-\alias{hdfqlr}
 \alias{hdfqlr-package}
+\alias{hdfqlr}
 \title{hdfqlr: an HDF API based on HDFql}
 \description{
 This package provides an R interface to HDF files using the
@@ -30,5 +30,10 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Michael Koohafkan \email{michael.koohafkan@gmail.com}
+
+Authors:
+\itemize{
+  \item Michael Koohafkan \email{michael.koohafkan@gmail.com}
+}
 
 }

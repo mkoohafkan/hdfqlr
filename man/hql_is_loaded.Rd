@@ -7,8 +7,8 @@
 hql_is_loaded()
 }
 \value{
-Logical \code{TRUE} if DLLs are found, \code{FALSE} otherwise.
+\code{TRUE} if HDFql has been loaded, \code{FALSE} otherwise.
 }
 \description{
-Check if the HDFql library loaded.
+Check whether HDFql has been initialized in the current R session.
 }

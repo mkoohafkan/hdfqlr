@@ -2,17 +2,17 @@
 % Please edit documentation in R/basic.r
 \name{dtype_to_rtype}
 \alias{dtype_to_rtype}
-\title{HDF Data Type to R Type}
+\title{Convert an HDFql Data Type to an R Storage Type}
 \usage{
 dtype_to_rtype(dtype)
 }
 \arguments{
-\item{dtype}{The HDF data type.}
+\item{dtype}{HDFql data type name.}
 }
 \value{
-The equivalent R class, or \code{NULL} if not found.
+R storage type name.
 }
 \description{
-HDF Data Type to R Type
+Convert an HDFql Data Type to an R Storage Type
 }
 \keyword{internal}

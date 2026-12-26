@@ -2,18 +2,17 @@
 % Please edit documentation in R/basic.r
 \name{get_cursor_values}
 \alias{get_cursor_values}
-\title{Value From Cursor}
+\title{Read Values from the Current HDFql Cursor}
 \usage{
 get_cursor_values(script)
 }
 \arguments{
-\item{script}{The HDFQL operation to execute.
-Do not include \code{FROM} or \code{INTO} statements.}
+\item{script}{Complete HDFql statement producing a cursor.}
 }
 \value{
-The script output, or \code{NULL}.
+Vector of cursor values.
 }
 \description{
-Generic helper for executing HDFql cursor operations.
+Read Values from the Current HDFql Cursor
 }
 \keyword{internal}
