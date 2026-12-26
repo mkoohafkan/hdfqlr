@@ -13,6 +13,7 @@ Imports:
     methods,
     bit64 (>= 4.8)
 Suggests: 
+    curl (>= 7.0),
     knitr (>= 1.22),
     ggplot2 (>= 3.2),
     microbenchmark (>= 1.4),
