@@ -1,113 +1,81 @@
-#' Create HDF Files, Datasets or Attribute
-#'
-#' Create HDF files and groups.
-#'
-#' @examples
-#' if(hql_is_loaded()) {
-#'   tf = tempfile(fileext = ".h5")
-#'   hql_create_file(tf)
-#'
-#'   hql_use_file(tf)
-#'   hql_create_group("group1")
-#'
-#'   hql_close_file(tf)
-#' }
-#'
-#' @name hql_create
-NULL
+# HDF5 object creation. File creation belongs to file.r.
 
-
-#' Create HDF Object
+#' Create an HDF5 Group
 #'
-#' Generic helper for creating HDF objects.
-#'
-#' @param what The type of object to create.
-#' @param path The target location of the object.
-#' @param data.type The HDF data type of the dataset or attribute.
-#' @param size The size (dimensions) of the dataset or attribute. 
-#'   For `CHAR` datasets or attributes, the last element of `size` 
-#'   is the string length.
-#' @param overwrite If `TRUE`, overwrite existing file, group, 
-#'   attribute, or dataset.
-#' @param parallel If `TRUE`, use parallel capabilities.
+#' @param path Name or path of the object within the current HDF5 file.
+#' @param use If TRUE, make the newly created group current.
+#' @param truncate If TRUE, replace an existing object (destructive).
+#' @return Invisibly, `path`.
 #'
 #' @keywords internal
-create = function(what = c("FILE", "GROUP", "DATASET", "ATTRIBUTE"),
-  path, data.type, size, overwrite = FALSE, parallel = FALSE) {
-  what = match.arg(toupper(what), c("FILE", "GROUP", "DATASET",
-    "ATTRIBUTE"))
-  pre = ""
-  if (overwrite) {
-    pre = paste(pre, "TRUNCATE")
+hql_create_group <- function(path, use = FALSE, truncate = FALSE) {
+  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
+  stopifnot(is.logical(use), length(use) == 1L, !is.na(use))
+  stopifnot(is.logical(truncate), length(truncate) == 1L, !is.na(truncate))
+  action <- paste(c("CREATE", if (truncate) "TRUNCATE",
+                    if (use) "AND USE", "GROUP"), collapse = " ")
+  script <- sprintf('%s "%s"', action, path)
+  execute_hql(script)
+  invisible(path)
+}
+
+
+#' Create an HDF5 Dataset
+#'
+#' @inheritParams hql_create_group
+#' @param dtype HDFql data type, e.g. `"INT"` or `"DOUBLE"`.
+#' @param dims Optional positive integer dimensions; NULL creates a scalar.
+#' @return Invisibly, `path`.
+#'
+#' @keywords internal
+hql_create_dataset <- function(path, dtype, dims = NULL, truncate = FALSE) {
+  hql_create_typed_object("DATASET", path, dtype, dims, truncate)
+}
+
+
+#' Create an HDF5 Attribute
+#'
+#' @inheritParams hql_create_dataset
+#' @return Invisibly, `path`.
+#'
+#' @keywords internal
+hql_create_attribute <- function(path, dtype, dims = NULL, truncate = FALSE) {
+  hql_create_typed_object("ATTRIBUTE", path, dtype, dims, truncate)
+}
+
+
+#' Create a Typed HDF5 Object
+#'
+#' @param kind Either DATASET or ATTRIBUTE.
+#' @inheritParams hql_create_dataset
+#' @return Invisibly, `path`.
+#'
+#' @keywords internal
+hql_create_typed_object <- function(kind, path, dtype, dims = NULL,
+                                    truncate = FALSE) {
+  kind <- match.arg(kind, c("DATASET", "ATTRIBUTE"))
+  stopifnot(is.character(path), length(path) == 1L, !is.na(path), nzchar(path))
+  stopifnot(is.logical(truncate), length(truncate) == 1L, !is.na(truncate))
+  stopifnot(is.character(dtype), length(dtype) == 1L, !is.na(dtype))
+  dtype <- toupper(dtype)
+  dtype <- sub("^HDFQL_", "", dtype)
+  supported <- c("TINYINT", "UNSIGNED_TINYINT", "SMALLINT",
+                 "UNSIGNED_SMALLINT", "INT", "UNSIGNED_INT", "BIGINT",
+                 "UNSIGNED_BIGINT", "FLOAT", "DOUBLE", "CHAR", "VARCHAR")
+  if (!dtype %in% supported) {
+    stop("Unsupported HDFql creation data type: ", dtype, call. = FALSE)
   }
-  if (parallel && what != "GROUP") {
-    pre = paste(pre, "PARALLEL")
-  }
-  post = ""
-  if (what %in% c("DATASET", "ATTRIBUTE")) {
-    if (!is.null(size)) {
-      dsize = sprintf("(%s)", paste(size, collapse = ", "))
-    } else {
-      dsize = ""
+  dtype <- gsub("_", " ", dtype, fixed = TRUE)
+  if (!is.null(dims)) {
+    if (!is.numeric(dims) || !length(dims) || anyNA(dims) ||
+        any(!is.finite(dims)) || any(dims < 1) ||
+        any(dims != floor(dims))) {
+      stop("`dims` must contain positive whole numbers.", call. = FALSE)
     }
-    if (!(data.type %in% gsub("^HDFQL_", "", names(hql_data_types())))) {
-      stop('Object data type "', data.type, '" not recognized')
-    }
-    post = sprintf("AS %s %s", data.type, dsize)
+    dtype <- paste0(dtype, "(", paste(dims, collapse = ", "), ")")
   }
-  script = sprintf('CREATE %s %s "%s" %s', pre, what, path, post)
-  execute_with_memory(script)
-}
-
-#' @describeIn hql_create Create HDF file.
-#'
-#' @param file The HDF file to create.
-#' @inheritParams create
-#'
-#' @export
-hql_create_file = function(file, overwrite = FALSE, parallel = FALSE) {
-  if (!dir.exists(dirname(file))) {
-    dir.create(dirname(file), recursive = TRUE)
-  }
-  create("FILE", file, overwrite = overwrite, parallel = parallel)
-}
-
-#' @describeIn hql_create Create HDF group.
-#' @param group The group to create.
-#' @inheritParams create
-#' 
-#' @export
-hql_create_group = function(group, overwrite = FALSE) {
-  create_group(group, overwrite)
-}
-
-#' @describeIn create Create HDF group.
-#'
-#'@inheritParams hql_create_group
-#'
-#' @keywords internal
-create_group = function(group, overwrite = FALSE) {
-  create("GROUP", group, overwrite = overwrite)
-}
-
-#' @describeIn create Create HDF dataset.
-#'
-#' @param dataset The dataset to create.
-#' @inheritParams create
-#'
-#' @keywords internal
-create_dataset = function(dataset, data.type, size = NULL,
-  overwrite = FALSE, parallel = FALSE) {
-  create("DATASET", dataset, data.type, size, overwrite, parallel)
-}
-
-#' @describeIn create Create HDF attribute.
-#'
-#' @param attribute The attribute to create.
-#' @inheritParams create
-#'
-#' @keywords internal
-create_attribute = function(attribute, data.type, size = NULL,
-  overwrite = FALSE, parallel = FALSE) {
-  create("ATTRIBUTE", attribute, data.type, size, overwrite, parallel)
+  action <- if (truncate) "CREATE TRUNCATE" else "CREATE"
+  script <- sprintf('%s %s "%s" AS %s', action, kind, path, dtype)
+  execute_hql(script)
+  invisible(path)
 }
