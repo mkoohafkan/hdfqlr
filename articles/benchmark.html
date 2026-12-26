@@ -31,7 +31,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">hdfqlr</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9-0.9000</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6-2</span>
       </span>
     </div>
 
@@ -104,12 +104,12 @@ HDF files were not tested.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">write_hdfqlr</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">test.file</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".h5"</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="../reference/hql_create_file.html">hql_create_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="../reference/hql_use_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_create.html">hql_create_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
 <span>    <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vector"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/write.html" class="external-link">write</a></span><span class="op">(</span><span class="st">"DATASET"</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, <span class="va">i</span><span class="op">)</span></span>
+<span>        <span class="fu"><a href="../reference/write.html">write</a></span><span class="op">(</span><span class="st">"DATASET"</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, <span class="va">i</span><span class="op">)</span></span>
 <span>    <span class="op">}</span></span>
-<span>    <span class="fu"><a href="../reference/hql_close_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">test.file</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">write_hdf5r</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
@@ -181,18 +181,18 @@ HDF files were not tested.</p>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tf</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".h5"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/hql_create_file.html">hql_create_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/hql_use_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hql_create.html">hql_create_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hql_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
 <span><span class="va">sets</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"vector"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="va">sets</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu">hql_write_dataset</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, <span class="va">i</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_write.html">hql_write_dataset</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">10000</span><span class="op">)</span>, <span class="va">i</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="../reference/hql_close_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/hql_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">tf</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">read_hdfqlr</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">file</span>, <span class="va">sets</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="../reference/hql_use_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_file.html">hql_use_file</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
 <span>    <span class="va">result</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sets</span>, <span class="va">hql_read_dataset</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="../reference/hql_close_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/hql_file.html">hql_close_file</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
 <span>    <span class="va">result</span></span>
 <span><span class="op">}</span></span>
 <span></span>
