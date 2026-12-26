@@ -1,149 +1,136 @@
-hql_object_types = function() {
-  c(
-    HDFQL_DIRECTORY = hql$wrapper$HDFQL_DIRECTORY,
-    HDFQL_FILE = hql$wrapper$HDFQL_FILE,
-    HDFQL_GROUP = hql$wrapper$HDFQL_GROUP,
-    HDFQL_DATASET = hql$wrapper$HDFQL_DATASET,
-    HDFQL_ATTRIBUTE = hql$wrapper$HDFQL_ATTRIBUTE,
-    HDFQL_SOFT_LINK = hql$wrapper$HDFQL_SOFT_LINK,
-    HDFQL_HARD_LINK = hql$wrapper$HDFQL_HARD_LINK,
-    HDFQL_EXTERNAL_LINK = hql$wrapper$HDFQL_EXTERNAL_LINK
-  )
+#' Resolve HDFql Constants
+#'
+#' Retrieve explicitly named constants from the loaded HDFql wrapper.
+#'
+#' @param names Character vector of constant names.
+#' @return Named list of scalar constant values.
+#' @keywords internal
+hql_constants <- function(names) {
+  hql <- hql_connection("wrapper")
+  if (!is.character(names) || anyNA(names) || anyDuplicated(names)) {
+    stop("`names` must be unique, nonmissing character values.", call. = FALSE)
+  }
+  missing <- names[!vapply(names, exists, logical(1), envir = hql,
+                            inherits = FALSE)]
+  if (length(missing)) {
+    stop("Missing HDFql constants: ", paste(missing, collapse = ", "),
+         call. = FALSE)
+  }
+  stats::setNames(lapply(names, get, envir = hql, inherits = FALSE), names)
 }
 
-hql_data_types = function() {
-  c(
-  HDFQL_TINYINT = hql$wrapper$HDFQL_TINYINT,
-  HDFQL_UNSIGNED_TINYINT = hql$wrapper$HDFQL_UNSIGNED_TINYINT,
-  HDFQL_SMALLINT = hql$wrapper$HDFQL_SMALLINT,
-  HDFQL_UNSIGNED_SMALLINT = hql$wrapper$HDFQL_UNSIGNED_SMALLINT,
-  HDFQL_INT = hql$wrapper$HDFQL_INT,
-  HDFQL_UNSIGNED_INT = hql$wrapper$HDFQL_UNSIGNED_INT,
-  HDFQL_BIGINT = hql$wrapper$HDFQL_BIGINT,
-  HDFQL_UNSIGNED_BIGINT = hql$wrapper$HDFQL_UNSIGNED_BIGINT,
-  HDFQL_FLOAT = hql$wrapper$HDFQL_FLOAT,
-  HDFQL_DOUBLE = hql$wrapper$HDFQL_DOUBLE,
-  HDFQL_CHAR = hql$wrapper$HDFQL_CHAR,
-  HDFQL_VARTINYINT = hql$wrapper$HDFQL_VARTINYINT,
-  HDFQL_UNSIGNED_VARTINYINT = hql$wrapper$HDFQL_UNSIGNED_VARTINYINT,
-  HDFQL_VARSMALLINT = hql$wrapper$HDFQL_VARSMALLINT,
-  HDFQL_UNSIGNED_VARSMALLINT = hql$wrapper$HDFQL_UNSIGNED_VARSMALLINT,
-  HDFQL_VARINT = hql$wrapper$HDFQL_VARINT,
-  HDFQL_UNSIGNED_VARINT = hql$wrapper$HDFQL_UNSIGNED_VARINT,
-  HDFQL_VARBIGINT = hql$wrapper$HDFQL_VARBIGINT,
-  HDFQL_UNSIGNED_VARBIGINT = hql$wrapper$HDFQL_UNSIGNED_VARBIGINT,
-  HDFQL_VARFLOAT = hql$wrapper$HDFQL_VARFLOAT,
-  HDFQL_VARDOUBLE = hql$wrapper$HDFQL_VARDOUBLE,
-  HDFQL_VARCHAR = hql$wrapper$HDFQL_VARCHAR,
-  HDFQL_OPAQUE = hql$wrapper$HDFQL_OPAQUE,
-  HDFQL_BITFIELD = hql$wrapper$HDFQL_BITFIELD,
-  HDFQL_ENUMERATION = hql$wrapper$HDFQL_ENUMERATION,
-  HDFQL_COMPOUND = hql$wrapper$HDFQL_COMPOUND
-  )
- }
 
-hql_charsets = function() {
-  c(
-    HDFQL_ASCII = hql$wrapper$HDFQL_ASCII,
-    HDFQL_UTF8 = hql$wrapper$HDFQL_UTF8
-  )
+#' Look Up an HDFql Reference
+#'
+#' @param x Name or scalar value to look up.
+#' @param l Named list of scalar values.
+#' @param invert If `TRUE`, look up a name by its value.
+#' @return Matching value or name; `NULL` if absent. Reverse lookup raises
+#'   an error when several names share the same value.
+#' @keywords internal
+get_key <- function(x, l, invert = FALSE) {
+  if (!length(l)) stop("Cannot look up an empty reference mapping.", call. = FALSE)
+  if (length(x) != 1L || is.na(x)) {
+    stop("Lookup requires one nonmissing value.", call. = FALSE)
+  }
+  if (!isTRUE(invert)) return(l[[as.character(x)]])
+  matches <- which(vapply(l, function(value) {
+    length(value) == 1L && isTRUE(value == x)
+  }, logical(1)))
+  if (!length(matches)) return(NULL)
+  if (length(matches) > 1L) {
+    stop("Ambiguous HDFql reference value: ", as.character(x), call. = FALSE)
+  }
+  names(l)[matches]
 }
 
-hql_Rtypes = function() {
-  c(
-    HDFQL_TINYINT =  "integer",
-    HDFQL_UNSIGNED_TINYINT = "integer",
-    HDFQL_SMALLINT = "integer",
-    HDFQL_UNSIGNED_SMALLINT = "integer",
-    HDFQL_INT = "integer",
-    HDFQL_UNSIGNED_INT = "integer",
-    HDFQL_BIGINT = "integer64",
-    HDFQL_UNSIGNED_BIGINT = "integer64",
-    HDFQL_FLOAT = "double",
-    HDFQL_DOUBLE = "double",
-    HDFQL_CHAR = "character",
-    HDFQL_VARTINYINT = "integer",
-    HDFQL_UNSIGNED_VARTINYINT = "integer",
-    HDFQL_VARSMALLINT = "integer",
-    HDFQL_UNSIGNED_VARSMALLINT = "integer",
-    HDFQL_VARINT = "integer",
-    HDFQL_UNSIGNED_VARINT = "integer",
-    HDFQL_VARBIGINT = "integer64",
-    HDFQL_UNSIGNED_VARBIGINT = "integer64",
-    HDFQL_VARFLOAT = "double",
-    HDFQL_VARDOUBLE = "double",
-    HDFQL_VARCHAR = "character",
-    HDFQL_OPAQUE = NULL,
-    HDFQL_BITFIELD = NULL,
-    HDFQL_ENUMERATION = NULL,
-    HDFQL_COMPOUND = "data.frame"
-  )
+
+#' HDFql Object Types
+#' @return Named list of HDFql object-type constants.
+#' @keywords internal
+hql_object_types <- function() {
+  hql_constants(paste0("HDFQL_", c(
+    "GROUP", "DATASET", "ATTRIBUTE", "SOFT_LINK", "EXTERNAL_LINK"
+  )))
 }
 
-hql_data_cursors = function() {
-  c(
-    HDFQL_TINYINT = hql$wrapper$hdfql_cursor_get_tinyint,
-    HDFQL_VARTINYINT = hql$wrapper$hdfql_cursor_get_tinyint,
-    HDFQL_UNSIGNED_TINYINT = hql$wrapper$hdfql_cursor_get_unsigned_tinyint,
-    HDFQL_UNSIGNED_VARTINYINT = hql$wrapper$hdfql_cursor_get_unsigned_tinyint,
-    HDFQL_SMALLINT = hql$wrapper$hdfql_cursor_get_smallint,
-    HDFQL_VARSMALLINT = hql$wrapper$hdfql_cursor_get_smallint,
-    HDFQL_UNSIGNED_SMALLINT = hql$wrapper$hdfql_cursor_get_unsigned_smallint,
-    HDFQL_UNSIGNED_VARSMALLINT = hql$wrapper$hdfql_cursor_get_unsigned_smallint,
-    HDFQL_INT = hql$wrapper$hdfql_cursor_get_int,
-    HDFQL_VARINT = hql$wrapper$hdfql_cursor_get_int,
-    HDFQL_UNSIGNED_INT = hql$wrapper$hdfql_cursor_get_unsigned_int,
-    HDFQL_UNSIGNED_VARINT = hql$wrapper$hdfql_cursor_get_unsigned_int,
-    HDFQL_BIGINT = hql$wrapper$hdfql_cursor_get_bigint,
-    HDFQL_VARBIGINT = hql$wrapper$hdfql_cursor_get_bigint,
-    HDFQL_UNSIGNED_BIGINT = hql$wrapper$hdfql_cursor_get_unsigned_bigint,
-    HDFQL_UNSIGNED_VARBIGINT = hql$wrapper$hdfql_cursor_get_unsigned_bigint,
-    HDFQL_FLOAT = hql$wrapper$hdfql_cursor_get_float,
-    HDFQL_VARFLOAT = hql$wrapper$hdfql_cursor_get_float,
-    HDFQL_DOUBLE = hql$wrapper$hdfql_cursor_get_double,
-    HDFQL_VARDOUBLE = hql$wrapper$hdfql_cursor_get_double,
-    HDFQL_CHAR = hql$wrapper$hdfql_cursor_get_char,
-    HDFQL_VARCHAR = hql$wrapper$hdfql_cursor_get_char
-  )
+
+#' HDFql Data Types
+#' @return Named list of HDFql data-type constants.
+#' @keywords internal
+hql_data_types <- function() {
+  hql_constants(paste0("HDFQL_", c(
+    "TINYINT", "UNSIGNED_TINYINT", "SMALLINT", "UNSIGNED_SMALLINT",
+    "INT", "UNSIGNED_INT", "BIGINT", "UNSIGNED_BIGINT", "FLOAT",
+    "DOUBLE", "CHAR", "VARTINYINT", "UNSIGNED_VARTINYINT",
+    "VARSMALLINT", "UNSIGNED_VARSMALLINT", "VARINT",
+    "UNSIGNED_VARINT", "VARBIGINT", "UNSIGNED_VARBIGINT",
+    "VARFLOAT", "VARDOUBLE", "VARCHAR", "OPAQUE", "BITFIELD",
+    "ENUMERATION", "COMPOUND", "REFERENCE", "UNDEFINED"
+  )))
 }
 
-hql_data_subcursors = function() {
-  c(
-    HDFQL_TINYINT = hql$wrapper$hdfql_subcursor_get_tinyint,
-    HDFQL_UNSIGNED_TINYINT = hql$wrapper$hdfql_subcursor_get_unsigned_tinyint,
-    HDFQL_SMALLINT = hql$wrapper$hdfql_subcursor_get_smallint,
-    HDFQL_UNSIGNED_SMALLINT = hql$wrapper$hdfql_subcursor_get_unsigned_smallint,
-    HDFQL_INT = hql$wrapper$hdfql_subcursor_get_int,
-    HDFQL_UNSIGNED_INT = hql$wrapper$hdfql_subcursor_get_unsigned_int,
-    HDFQL_BIGINT = hql$wrapper$hdfql_subcursor_get_bigint,
-    HDFQL_UNSIGNED_BIGINT = hql$wrapper$hdfql_subcursor_get_unsigned_bigint,
-    HDFQL_FLOAT = hql$wrapper$hdfql_subcursor_get_float,
-    HDFQL_DOUBLE = hql$wrapper$hdfql_subcursor_get_double,
-    HDFQL_CHAR = hql$wrapper$hdfql_subcursor_get_char
-  )
+
+#' HDFql Character Sets
+#' @return Named list of HDFql character-set constants.
+#' @keywords internal
+hql_charsets <- function() {
+  hql_constants(c("HDFQL_ASCII", "HDFQL_UTF8"))
 }
 
-hql_error_types = function() {
-  c(
-		HDFQL_ERROR_PARSE = hql$wrapper$HDFQL_ERROR_PARSE,
-		HDFQL_ERROR_NOT_FOUND = hql$wrapper$HDFQL_ERROR_NOT_FOUND,
-		HDFQL_ERROR_NO_ACCESS = hql$wrapper$HDFQL_ERROR_NO_ACCESS,
-		HDFQL_ERROR_NOT_OPEN = hql$wrapper$HDFQL_ERROR_NOT_OPEN,
-		HDFQL_ERROR_INVALID_FILE = hql$wrapper$HDFQL_ERROR_INVALID_FILE,
-		HDFQL_ERROR_NOT_SUPPORTED = hql$wrapper$HDFQL_ERROR_NOT_SUPPORTED,
-		HDFQL_ERROR_NOT_ENOUGH_SPACE = hql$wrapper$HDFQL_ERROR_NOT_ENOUGH_SPACE,
-		HDFQL_ERROR_NOT_ENOUGH_MEMORY = hql$wrapper$HDFQL_ERROR_NOT_ENOUGH_MEMORY,
-		HDFQL_ERROR_ALREADY_EXISTS = hql$wrapper$HDFQL_ERROR_ALREADY_EXISTS,
-		HDFQL_ERROR_EMPTY = hql$wrapper$HDFQL_ERROR_EMPTY,
-		HDFQL_ERROR_FULL = hql$wrapper$HDFQL_ERROR_FULL,
-		HDFQL_ERROR_BEFORE_FIRST = hql$wrapper$HDFQL_ERROR_BEFORE_FIRST,
-		HDFQL_ERROR_AFTER_LAST = hql$wrapper$HDFQL_ERROR_AFTER_LAST,
-		HDFQL_ERROR_OUTSIDE_LIMIT = hql$wrapper$HDFQL_ERROR_OUTSIDE_LIMIT,
-		HDFQL_ERROR_NO_ADDRESS = hql$wrapper$HDFQL_ERROR_NO_ADDRESS,
-		HDFQL_ERROR_UNEXPECTED_TYPE = hql$wrapper$HDFQL_ERROR_UNEXPECTED_TYPE,
-		HDFQL_ERROR_UNEXPECTED_DATA_TYPE = hql$wrapper$HDFQL_ERROR_UNEXPECTED_DATA_TYPE,
-		HDFQL_ERROR_NOT_REGISTERED = hql$wrapper$HDFQL_ERROR_NOT_REGISTERED,
-		HDFQL_ERROR_INVALID_REGULAR_EXPRESSION = hql$wrapper$HDFQL_ERROR_INVALID_REGULAR_EXPRESSION,
-		HDFQL_ERROR_UNKNOWN = hql$wrapper$HDFQL_ERROR_UNKNOWN
-	)
+
+#' HDFql Error Codes
+#' @return Named list of HDFql status/error constants.
+#' @keywords internal
+hql_error_types <- function() {
+  hql <- hql_connection("wrapper")
+  names <- grep("^HDFQL_ERROR_", ls(hql, all.names = TRUE), value = TRUE)
+  hql_constants(c("HDFQL_SUCCESS", names))
+}
+
+
+#' HDFql to R Storage Types
+#'
+#' This mapping describes potential R representations, not lossless
+#' conversions. Narrow/unsigned and 64-bit types require validation during
+#' actual data transfer.
+#' @return Named list mapping HDFql type names to R storage types.
+#' @keywords internal
+hql_Rtypes <- function() {
+  as.list(c(
+    HDFQL_TINYINT = "integer", HDFQL_UNSIGNED_TINYINT = "integer",
+    HDFQL_SMALLINT = "integer", HDFQL_UNSIGNED_SMALLINT = "integer",
+    HDFQL_INT = "integer", HDFQL_UNSIGNED_INT = "double",
+    HDFQL_BIGINT = "integer64", HDFQL_UNSIGNED_BIGINT = "integer64",
+    HDFQL_FLOAT = "double", HDFQL_DOUBLE = "double",
+    HDFQL_CHAR = "character", HDFQL_VARCHAR = "character"
+  ))
+}
+
+
+#' HDFql Cursor Readers
+#'
+#' Return typed cursor getter functions from the native R wrapper. These
+#' are called only after the default cursor has been positioned.
+#' @return Named list of callable cursor getters.
+#' @keywords internal
+hql_data_cursors <- function() {
+  hql <- hql_connection("wrapper")
+  types <- c(
+    TINYINT = "tinyint", UNSIGNED_TINYINT = "unsigned_tinyint",
+    SMALLINT = "smallint", UNSIGNED_SMALLINT = "unsigned_smallint",
+    INT = "int", UNSIGNED_INT = "unsigned_int",
+    BIGINT = "bigint", UNSIGNED_BIGINT = "unsigned_bigint",
+    FLOAT = "float", DOUBLE = "double", CHAR = "char",
+    VARCHAR = "char"
+  )
+  symbols <- paste0("hdfql_cursor_get_", unname(types))
+  missing <- symbols[!vapply(symbols, exists, logical(1),
+                              envir = hql, inherits = FALSE)]
+  if (length(missing)) {
+    stop("Missing HDFql cursor functions: ", paste(missing, collapse = ", "),
+         call. = FALSE)
+  }
+  stats::setNames(lapply(symbols, get, envir = hql, inherits = FALSE),
+                  paste0("HDFQL_", names(types)))
 }
