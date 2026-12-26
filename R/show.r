@@ -30,7 +30,7 @@ get_data_type <- function(path, otype = NULL) {
   }
   script <- sprintf('SHOW DATA TYPE%s "%s"', qualifier, path)
   value <- execute_with_memory(script, integer(1L), "INTO")
-  type <- get_key(value[[1L]], hql_data_types(), TRUE)
+  type <- get_key(value, hql_data_types(), TRUE)
   if (is.null(type)) {
     stop("Unknown HDFql data type.", call. = FALSE)
   }

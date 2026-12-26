@@ -12,7 +12,11 @@ hql_create_file <- function(path, use = TRUE) {
     !is.na(path),
     nzchar(path)
   )
-  stopifnot(is.logical(use), length(use) == 1L, !is.na(use))
+  stopifnot(
+    is.logical(use),
+    length(use) == 1L,
+    !is.na(use)
+  )
   verb <- if (use) "CREATE AND USE FILE" else "CREATE FILE"
   script <- sprintf('%s "%s"', verb, path)
   execute_hql(script)
