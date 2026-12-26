@@ -19,6 +19,7 @@ _not_implemented
 ^vignettes/_benchmark.rmd$
 ^vignettes/_lowlevel.rmd$
 
+^inst/example/_build_exdata.r$
 
 # for travis
 ^HDFQLINSTALLDIR$
