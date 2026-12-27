@@ -6,6 +6,7 @@
 #' @param transpose Reorder R arrays to native HDFql memory order.
 #' @param parallel Request parallel insertion (requires MPI-enabled HDFql).
 #' @return Invisibly NULL on success.
+#'
 #' @keywords internal
 set_data <- function(
   x,
@@ -72,10 +73,12 @@ set_data <- function(
   execute_with_memory(script, x, "FROM")
 }
 
+
 #' Write Character Data to an HDF5 Object
 #'
 #' @inheritParams set_data
 #' @return Invisibly NULL on success.
+#'
 #' @keywords internal
 set_char_data <- function(x, path, otype = NULL, parallel = FALSE) {
   if (!is.character(x) || anyNA(x) || !length(x)) {
