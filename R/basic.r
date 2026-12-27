@@ -39,15 +39,11 @@ execute_with_memory <- function(
   hql <- hql_connection("wrapper")
   if (!is.null(variable)) {
     direction <- match.arg(direction)
-    status <- hql$hdfql_variable_register(variable)
-    if (status != hql$HDFQL_SUCCESS) {
-      stop(hql$hdfql_error_get_message(), call. = FALSE)
-    }
-    on.exit(hql$hdfql_variable_unregister(variable), add = TRUE)
-    number <- hql$hdfql_variable_get_number(variable)
+    number <- hql$hdfql_variable_register(variable)
     if (number < 0L) {
       stop(hql$hdfql_error_get_message(), call. = FALSE)
     }
+    on.exit(hql$hdfql_variable_unregister(variable), add = TRUE)
     script <- paste(script, sprintf("%s MEMORY %s", direction, number))
   }
   if (!is.null(suffix)) {
@@ -92,17 +88,27 @@ get_cursor_values <- function(script) {
     TRUE
   )
   if (is.null(dtype)) {
+    if (count == 0L) {
+      return(NULL)
+    }
     stop("Unknown HDFql cursor data type.", call. = FALSE)
-  }
-  getter <- get_key(dtype, hql_data_cursors())
-  if (is.null(getter)) {
-    stop("Unsupported HDFql cursor data type: ", dtype, call. = FALSE)
   }
   rtype <- dtype_to_rtype(dtype)
   if (rtype == "integer64") {
     out <- bit64::as.integer64(rep(0, count))
   } else {
     out <- vector(rtype, count)
+  }
+  if (count == 0L) {
+    return(out)
+  }
+  getter <- get_key(dtype, hql_data_cursors())
+  if (is.null(getter)) {
+    stop(
+      "Unsupported HDFql cursor data type: ",
+      dtype,
+      call. = FALSE
+    )
   }
   for (i in seq_len(count)) {
     status <- hql$hdfql_cursor_next()
