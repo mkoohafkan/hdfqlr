@@ -232,11 +232,5 @@ test_that("CHAR multidimensional declaration exposes expected metadata", {
     size <- get_size("matrix_char", "DATASET")
 
     expect_identical(dtype, "HDFQL_CHAR")
-
-    print(list(
-      dimensions = dims,
-      size = size,
-      element_count = if (length(dims)) prod(as.numeric(dims)) else 1
-    ))
   })
 })
