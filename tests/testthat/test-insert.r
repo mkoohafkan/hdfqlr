@@ -1,5 +1,56 @@
 skip_if_no_hql()
 
+# INT, DOUBLE
+
+test_that("set_data writes INT and DOUBLE datasets through memory", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "ints" AS INT(3)')
+    execute_hql('CREATE DATASET "doubles" AS DOUBLE(3)')
+
+    expect_invisible(set_data(c(2L, 3L, 5L), "ints", "DATASET"))
+    expect_invisible(set_data(
+      c(1.25, -2.5, 3.75),
+      "doubles",
+      "DATASET"
+    ))
+
+    expect_identical(get_data("ints", "DATASET"), c(2L, 3L, 5L))
+    expect_equal(get_data("doubles", "DATASET"), c(1.25, -2.5, 3.75))
+  })
+})
+
+
+test_that("set_data rejects incorrect numeric types and lengths", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "ints" AS INT(3)')
+
+    expect_error(
+      set_data(c(1, 2, 3), "ints", "DATASET"),
+      "does not match"
+    )
+    expect_error(
+      set_data(c(1L, 2L), "ints", "DATASET"),
+      "Input length does not match"
+    )
+  })
+})
+
+
+test_that("set_data round-trips a numeric matrix with transposition", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "matrix_int" AS INT(2, 3)')
+    x <- matrix(1:6, nrow = 2L, ncol = 3L)
+    expect_invisible(set_data(x, "matrix_int", "DATASET"))
+    expect_identical(get_data("matrix_int", "DATASET"), x)
+  })
+})
+
+
+# CHAR
+
 test_that("set_data writes fixed-width CHAR attributes through memory", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -17,6 +68,7 @@ test_that("set_data writes fixed-width CHAR attributes through memory", {
   })
 })
 
+
 test_that("set_data writes fixed-width CHAR datasets through memory", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -30,6 +82,7 @@ test_that("set_data writes fixed-width CHAR datasets through memory", {
     expect_identical(get_data("many", "DATASET"), "ABc")
   })
 })
+
 
 test_that("set_data pads shorter CHAR strings and rejects invalid input", {
   tf <- tempfile(fileext = ".h5")
@@ -67,61 +120,6 @@ test_that("set_data pads shorter CHAR strings and rejects invalid input", {
   })
 })
 
-test_that("set_data writes INT and DOUBLE datasets through memory", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "ints" AS INT(3)')
-    execute_hql('CREATE DATASET "doubles" AS DOUBLE(3)')
-
-    expect_invisible(set_data(c(2L, 3L, 5L), "ints", "DATASET"))
-    expect_invisible(set_data(
-      c(1.25, -2.5, 3.75),
-      "doubles",
-      "DATASET"
-    ))
-
-    expect_identical(get_data("ints", "DATASET"), c(2L, 3L, 5L))
-    expect_equal(get_data("doubles", "DATASET"), c(1.25, -2.5, 3.75))
-  })
-})
-
-test_that("set_data rejects incorrect numeric types and lengths", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "ints" AS INT(3)')
-
-    expect_error(
-      set_data(c(1, 2, 3), "ints", "DATASET"),
-      "does not match"
-    )
-    expect_error(
-      set_data(c(1L, 2L), "ints", "DATASET"),
-      "Input length does not match"
-    )
-  })
-})
-
-test_that("set_data rejects VARCHAR before native memory registration", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "strings" AS VARCHAR(3)')
-
-    expect_error(
-      set_data(c("a", "bb", "ccc"), "strings", "DATASET"),
-      "VARCHAR memory writes are unsupported"
-    )
-  })
-})
-
-test_that("set_data round-trips a numeric matrix with transposition", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "matrix_int" AS INT(2, 3)')
-    x <- matrix(1:6, nrow = 2L, ncol = 3L)
-    expect_invisible(set_data(x, "matrix_int", "DATASET"))
-    expect_identical(get_data("matrix_int", "DATASET"), x)
-  })
-})
 
 test_that("set_data round-trips a two-dimensional CHAR array", {
   tf <- tempfile(fileext = ".h5")
@@ -143,6 +141,19 @@ test_that("set_data round-trips a two-dimensional CHAR array", {
   })
 })
 
+
+test_that("CHAR matrix supports transpose FALSE consistently", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "chars" AS CHAR(3, 2, 2)')
+    # Native-order input has the reverse dimensions of the HDFql shape.
+    x <- matrix(c("A", "BC", "D", "EF", "G", "H"), nrow = 2L, ncol = 3L)
+    expect_invisible(set_data(x, "chars", "DATASET", transpose = FALSE))
+    expect_identical(get_data("chars", "DATASET", transpose = FALSE), x)
+  })
+})
+
+
 test_that("set_data rejects an oversized element in a CHAR matrix", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -154,6 +165,7 @@ test_that("set_data rejects an oversized element in a CHAR matrix", {
     )
   })
 })
+
 
 test_that("set_data rejects incorrect CHAR matrix shape", {
   tf <- tempfile(fileext = ".h5")
@@ -167,13 +179,17 @@ test_that("set_data rejects incorrect CHAR matrix shape", {
   })
 })
 
-test_that("CHAR matrix supports transpose FALSE consistently", {
+
+# VARCHAR
+
+test_that("set_data rejects VARCHAR before native memory registration", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "chars" AS CHAR(3, 2, 2)')
-    # Native-order input has the reverse dimensions of the HDFql shape.
-    x <- matrix(c("A", "BC", "D", "EF", "G", "H"), nrow = 2L, ncol = 3L)
-    expect_invisible(set_data(x, "chars", "DATASET", transpose = FALSE))
-    expect_identical(get_data("chars", "DATASET", transpose = FALSE), x)
+    execute_hql('CREATE DATASET "strings" AS VARCHAR(3)')
+
+    expect_error(
+      set_data(c("a", "bb", "ccc"), "strings", "DATASET"),
+      "VARCHAR memory writes are unsupported"
+    )
   })
 })
