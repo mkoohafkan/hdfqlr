@@ -98,6 +98,31 @@ test_that("fixed-width CHAR datasets can be read as scalars, vectors, and matric
 })
 
 
+test_that("get_data reads short fixed-width CHAR values from attributes and datasets", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE ATTRIBUTE "char_attribute" AS CHAR(5)')
+    execute_hql(
+      'INSERT INTO ATTRIBUTE "char_attribute" VALUES("A")'
+    )
+
+    execute_hql('CREATE DATASET "char_dataset" AS CHAR(5)')
+    execute_hql(
+      'INSERT INTO DATASET "char_dataset" VALUES("ABc")'
+    )
+
+    expect_identical(
+      get_data("char_attribute", "ATTRIBUTE"),
+      "A"
+    )
+    expect_identical(
+      get_data("char_dataset", "DATASET"),
+      "ABc"
+    )
+  })
+})
+
+
 test_that("VARCHAR dataset values can be read through the cursor", {
   skip("VARCHAR memory retrieval is unsupported in HDFql 2.6.0")
 

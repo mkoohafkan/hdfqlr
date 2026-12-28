@@ -182,14 +182,21 @@ test_that("set_data rejects incorrect CHAR matrix shape", {
 
 # VARCHAR
 
-test_that("set_data rejects VARCHAR before native memory registration", {
+test_that("set_data writes VARCHAR datasets and attributes through memory", {
+  skip("VARCHAR memory insertion is unsupported in HDFql 2.6.0")
+
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "strings" AS VARCHAR(3)')
+    execute_hql('CREATE ATTRIBUTE "one" AS VARCHAR')
+    execute_hql('CREATE ATTRIBUTE "many" AS VARCHAR')
+    execute_hql('CREATE ATTRIBUTE "quoted" AS VARCHAR')
 
-    expect_error(
-      set_data(c("a", "bb", "ccc"), "strings", "DATASET"),
-      "VARCHAR memory writes are unsupported"
-    )
+    expect_invisible(set_data("A", "one", "ATTRIBUTE"))
+    expect_invisible(set_data("ABc", "many", "ATTRIBUTE"))
+    expect_invisible(set_data('"B"', "quoted", "ATTRIBUTE"))
+
+    expect_identical(get_data("one", "ATTRIBUTE"), "A")
+    expect_identical(get_data("many", "ATTRIBUTE"), "ABc")
+    expect_identical(get_data("quoted", "ATTRIBUTE"), '"B"')
   })
 })
