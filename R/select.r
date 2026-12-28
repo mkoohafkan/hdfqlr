@@ -50,7 +50,7 @@ get_data <- function(
   } else {
     values <- vector(rtype, n)
   }
-  if (length(shape)) {
+  if (length(shape) > 1L) {
     dim(values) <- rev(as.integer(shape))
   }
 
