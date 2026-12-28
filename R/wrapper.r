@@ -62,78 +62,88 @@ hql_wrapper_source <- function(sections) {
 }
 
 
-# Explicit 2.6.0 integer macro names used by hdfqlr.
-# The vendor's numeric values remain authoritative; only storage mode changes.
-.hql_integer_constants_260 <- c(
-  "HDFQL_YES",
-  "HDFQL_NO",
-  "HDFQL_ENABLED",
-  "HDFQL_DISABLED",
-  "HDFQL_UNLIMITED",
-  "HDFQL_UNDEFINED",
-  "HDFQL_SUCCESS",
-  "HDFQL_DIRECTORY",
-  "HDFQL_FILE",
-  "HDFQL_GROUP",
-  "HDFQL_DATASET",
-  "HDFQL_ATTRIBUTE",
-  "HDFQL_SOFT_LINK",
-  "HDFQL_EXTERNAL_LINK",
-  "HDFQL_TINYINT",
-  "HDFQL_UNSIGNED_TINYINT",
-  "HDFQL_SMALLINT",
-  "HDFQL_UNSIGNED_SMALLINT",
-  "HDFQL_INT",
-  "HDFQL_UNSIGNED_INT",
-  "HDFQL_BIGINT",
-  "HDFQL_UNSIGNED_BIGINT",
-  "HDFQL_FLOAT",
-  "HDFQL_DOUBLE",
-  "HDFQL_CHAR",
-  "HDFQL_OPAQUE",
-  "HDFQL_BITFIELD",
-  "HDFQL_ENUMERATION",
-  "HDFQL_COMPOUND",
-  "HDFQL_REFERENCE",
-  "HDFQL_ASCII",
-  "HDFQL_UTF8",
-  "HDFQL_GLOBAL",
-  "HDFQL_LOCAL",
-  "HDFQL_INDEXED",
-  "HDFQL_CONTIGUOUS",
-  "HDFQL_COMPACT",
-  "HDFQL_CHUNKED",
-  "HDFQL_EARLY",
-  "HDFQL_INCREMENTAL",
-  "HDFQL_LATE",
-  "HDFQL_LITTLE_ENDIAN",
-  "HDFQL_BIG_ENDIAN",
-  "HDFQL_FILL_DEFAULT",
-  "HDFQL_FILL_UNDEFINED",
-  "HDFQL_ERROR_PARSE",
-  "HDFQL_ERROR_NOT_SPECIFIED",
-  "HDFQL_ERROR_NOT_FOUND",
-  "HDFQL_ERROR_NO_ACCESS",
-  "HDFQL_ERROR_NOT_OPEN",
-  "HDFQL_ERROR_INVALID_FILE",
-  "HDFQL_ERROR_NOT_SUPPORTED",
-  "HDFQL_ERROR_NOT_ENOUGH_SPACE",
-  "HDFQL_ERROR_NOT_ENOUGH_MEMORY",
-  "HDFQL_ERROR_ALREADY_EXISTS",
-  "HDFQL_ERROR_EMPTY",
-  "HDFQL_ERROR_FULL",
-  "HDFQL_ERROR_BEFORE_FIRST",
-  "HDFQL_ERROR_AFTER_LAST",
-  "HDFQL_ERROR_OUTSIDE_LIMIT",
-  "HDFQL_ERROR_NO_ADDRESS",
-  "HDFQL_ERROR_UNEXPECTED_TYPE",
-  "HDFQL_ERROR_UNEXPECTED_DATA_TYPE",
-  "HDFQL_ERROR_UNEXPECTED_STORAGE_TYPE",
-  "HDFQL_ERROR_DANGLING_LINK",
-  "HDFQL_ERROR_NOT_REGISTERED",
-  "HDFQL_ERROR_INVALID_REGULAR_EXPRESSION",
-  "HDFQL_ERROR_UNKNOWN"
-)
+#' Explicit macro names used by hdfqlr.
+#'
+#' @param version The HDFql version string
+#' @return Character vector of named constants.
+#'
+#' @keywords internal
+.hql_integer_constants <- function(version) {
+  if (version %in% c("2.6.0")) {
+    c(
+      "HDFQL_YES",
+      "HDFQL_NO",
+      "HDFQL_ENABLED",
+      "HDFQL_DISABLED",
+      "HDFQL_UNLIMITED",
+      "HDFQL_UNDEFINED",
+      "HDFQL_SUCCESS",
+      "HDFQL_DIRECTORY",
+      "HDFQL_FILE",
+      "HDFQL_GROUP",
+      "HDFQL_DATASET",
+      "HDFQL_ATTRIBUTE",
+      "HDFQL_SOFT_LINK",
+      "HDFQL_EXTERNAL_LINK",
+      "HDFQL_TINYINT",
+      "HDFQL_UNSIGNED_TINYINT",
+      "HDFQL_SMALLINT",
+      "HDFQL_UNSIGNED_SMALLINT",
+      "HDFQL_INT",
+      "HDFQL_UNSIGNED_INT",
+      "HDFQL_BIGINT",
+      "HDFQL_UNSIGNED_BIGINT",
+      "HDFQL_FLOAT",
+      "HDFQL_DOUBLE",
+      "HDFQL_CHAR",
+      "HDFQL_OPAQUE",
+      "HDFQL_BITFIELD",
+      "HDFQL_ENUMERATION",
+      "HDFQL_COMPOUND",
+      "HDFQL_REFERENCE",
+      "HDFQL_ASCII",
+      "HDFQL_UTF8",
+      "HDFQL_GLOBAL",
+      "HDFQL_LOCAL",
+      "HDFQL_INDEXED",
+      "HDFQL_CONTIGUOUS",
+      "HDFQL_COMPACT",
+      "HDFQL_CHUNKED",
+      "HDFQL_EARLY",
+      "HDFQL_INCREMENTAL",
+      "HDFQL_LATE",
+      "HDFQL_LITTLE_ENDIAN",
+      "HDFQL_BIG_ENDIAN",
+      "HDFQL_FILL_DEFAULT",
+      "HDFQL_FILL_UNDEFINED",
+      "HDFQL_ERROR_PARSE",
+      "HDFQL_ERROR_NOT_SPECIFIED",
+      "HDFQL_ERROR_NOT_FOUND",
+      "HDFQL_ERROR_NO_ACCESS",
+      "HDFQL_ERROR_NOT_OPEN",
+      "HDFQL_ERROR_INVALID_FILE",
+      "HDFQL_ERROR_NOT_SUPPORTED",
+      "HDFQL_ERROR_NOT_ENOUGH_SPACE",
+      "HDFQL_ERROR_NOT_ENOUGH_MEMORY",
+      "HDFQL_ERROR_ALREADY_EXISTS",
+      "HDFQL_ERROR_EMPTY",
+      "HDFQL_ERROR_FULL",
+      "HDFQL_ERROR_BEFORE_FIRST",
+      "HDFQL_ERROR_AFTER_LAST",
+      "HDFQL_ERROR_OUTSIDE_LIMIT",
+      "HDFQL_ERROR_NO_ADDRESS",
+      "HDFQL_ERROR_UNEXPECTED_TYPE",
+      "HDFQL_ERROR_UNEXPECTED_DATA_TYPE",
+      "HDFQL_ERROR_UNEXPECTED_STORAGE_TYPE",
+      "HDFQL_ERROR_DANGLING_LINK",
+      "HDFQL_ERROR_NOT_REGISTERED",
+      "HDFQL_ERROR_INVALID_REGULAR_EXPRESSION",
+      "HDFQL_ERROR_UNKNOWN"
+    )
+  } else {
+    stop("Unrecognized HDFql version: ", version, call. = FALSE)
+  }
+}
 
 
 #' Normalize HDFql Constants
@@ -147,11 +157,11 @@ hql_wrapper_source <- function(sections) {
 #' @keywords internal
 hql_normalize_constants <- function(wrapper) {
   version <- get0("HDFQL_VERSION", envir = wrapper, inherits = FALSE)
-  if (!identical(version, "2.6.0")) {
+  if (!(version %in% hql_supported_versions())) {
     stop("Unsupported HDFql wrapper version: ", version, call. = FALSE)
   }
   missing <- setdiff(
-    .hql_integer_constants_260,
+    .hql_integer_constants(version),
     ls(wrapper, all.names = TRUE)
   )
   if (length(missing)) {
@@ -161,7 +171,7 @@ hql_normalize_constants <- function(wrapper) {
       call. = FALSE
     )
   }
-  for (name in .hql_integer_constants_260) {
+  for (name in .hql_integer_constants(version)) {
     value <- get(name, envir = wrapper, inherits = FALSE)
     if (
       !is.numeric(value) ||
