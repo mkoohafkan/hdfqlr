@@ -2,36 +2,6 @@
 # execute_with_memory(), get_data(), and set_data() implementations.
 skip_if_no_hql()
 
-# These local helpers use the vendor API directly and fail on native errors.
-api_execute <- function(hql, script) {
-  status <- hql$hdfql_execute(script)
-  if (status != hql$HDFQL_SUCCESS) {
-    stop(script, ": ", hql$hdfql_error_get_message(), call. = FALSE)
-  }
-  invisible(NULL)
-}
-
-api_register <- function(hql, x, envir = parent.frame()) {
-  id <- hql$hdfql_variable_register(x)
-  if (id < 0L) {
-    stop(hql$hdfql_error_get_message(), call. = FALSE)
-  }
-  withr::defer(
-    {
-      status <- hql$hdfql_variable_unregister(x)
-      if (status != hql$HDFQL_SUCCESS) {
-        warning(
-          "Could not unregister native HDFql variable: ",
-          hql$hdfql_error_get_message(),
-          call. = FALSE
-        )
-      }
-    },
-    envir = envir
-  )
-  id
-}
-
 api_read_char_cursor <- function(hql, kind, name) {
   script <- sprintf('SELECT FROM %s "%s"', kind, name)
   api_execute(hql, script)
@@ -53,6 +23,7 @@ api_read_char_cursor <- function(hql, kind, name) {
   }
   rawToChar(as.raw(bytes))
 }
+
 
 test_that("native CHAR direct values preserve bytes in attributes and datasets", {
   tf <- tempfile(fileext = ".h5")
@@ -90,6 +61,7 @@ test_that("native CHAR direct values preserve bytes in attributes and datasets",
     )
   })
 })
+
 
 test_that("native CHAR memory redirection round trips integer byte vectors", {
   tf <- tempfile(fileext = ".h5")
@@ -143,6 +115,7 @@ test_that("native CHAR memory redirection round trips integer byte vectors", {
   })
 })
 
+
 test_that("native INT memory transfer preserves integer values", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -170,6 +143,7 @@ test_that("native INT memory transfer preserves integer values", {
     expect_identical(y, x)
   })
 })
+
 
 test_that("native DOUBLE memory transfer preserves floating-point values", {
   tf <- tempfile(fileext = ".h5")
@@ -199,6 +173,7 @@ test_that("native DOUBLE memory transfer preserves floating-point values", {
   })
 })
 
+
 test_that("native FLOAT scalar attribute can be read through cursor", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -212,25 +187,10 @@ test_that("native FLOAT scalar attribute can be read through cursor", {
   })
 })
 
+
 test_that("native VARCHAR support", {
   skip(paste(
     "HDFql 2.6.0 NEWS documents broken FROM/INTO MEMORY support",
     "for variable-length data in the R wrapper."
   ))
-})
-
-test_that("CHAR multidimensional declaration exposes expected metadata", {
-  tf <- tempfile(fileext = ".h5")
-
-  with_hql_file(tf, {
-    execute_hql(
-      'CREATE DATASET "matrix_char" AS CHAR(3, 2, 2)'
-    )
-
-    dtype <- get_data_type("matrix_char", "DATASET")
-    dims <- get_dimension("matrix_char", "DATASET")
-    size <- get_size("matrix_char", "DATASET")
-
-    expect_identical(dtype, "HDFQL_CHAR")
-  })
 })

@@ -2,14 +2,19 @@ skip_if_no_hql()
 
 test_that("explicit constant lookup uses the loaded wrapper", {
   hql <- hql_connection("wrapper")
-  values <- hql_constants(c("HDFQL_SUCCESS", "HDFQL_INT"))
 
-  expect_named(values, c("HDFQL_SUCCESS", "HDFQL_INT"))
-  expect_identical(
-    values[["HDFQL_SUCCESS"]],
-    hql$HDFQL_SUCCESS
+  expect_named(
+    hql_constants(c("HDFQL_SUCCESS", "HDFQL_INT")),
+    c("HDFQL_SUCCESS", "HDFQL_INT")
   )
-  expect_identical(values[["HDFQL_INT"]], hql$HDFQL_INT)
+  expect_identical(
+    hql_constants("HDFQL_SUCCESS"),
+    list(HDFQL_SUCCESS = hql$HDFQL_SUCCESS)
+  )
+  expect_identical(
+    hql_constants("HDFQL_INT"),
+    list("HDFQL_INT" = hql$HDFQL_INT)
+  )
   expect_error(
     hql_constants("HDFQL_NOT_A_CONSTANT"),
     "Missing HDFql constants"
