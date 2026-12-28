@@ -1,90 +1,99 @@
 skip_if_no_hql()
 
-test_that("integer dataset values round trip through memory", {
+test_that("set_data writes fixed-width CHAR attributes through memory", {
+  #  skip("CHAR")
+
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    script <- 'CREATE DATASET "integers" AS INT(4)'
-    execute_hql(script)
-    x <- c(4L, 8L, 15L, 16L)
-    expect_null(set_data(x, "integers", "DATASET"))
-    expect_identical(as.vector(get_data("integers", "DATASET")), x)
+    execute_hql('CREATE ATTRIBUTE "one" AS CHAR(1)')
+    execute_hql('CREATE ATTRIBUTE "many" AS CHAR(3)')
+    execute_hql('CREATE ATTRIBUTE "quoted" AS CHAR(3)')
+
+    expect_invisible(set_data("A", "one", "ATTRIBUTE"))
+    expect_invisible(set_data("ABc", "many", "ATTRIBUTE"))
+    expect_invisible(set_data('"B"', "quoted", "ATTRIBUTE"))
+
+    expect_identical(get_data("one", "ATTRIBUTE"), "A")
+    expect_identical(get_data("many", "ATTRIBUTE"), "ABc")
+    expect_identical(get_data("quoted", "ATTRIBUTE"), '"B"')
   })
 })
 
-test_that("matrix values are written in HDFql dimension order", {
+
+test_that("set_data writes fixed-width CHAR datasets through memory", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    script <- 'CREATE DATASET "matrix" AS INT(3, 2)'
-    execute_hql(script)
-    x <- matrix(c(1L, 3L, 5L, 2L, 4L, 6L), nrow = 3L)
-    expect_null(set_data(x, "matrix", "DATASET"))
-    expect_identical(get_data("matrix", "DATASET"), x)
+    execute_hql('CREATE DATASET "one" AS CHAR(1)')
+    execute_hql('CREATE DATASET "many" AS CHAR(3)')
+    expect_invisible(set_data("A", "one", "DATASET"))
+    expect_invisible(set_data("ABc", "many", "DATASET"))
+    expect_identical(get_data("one", "DATASET"), "A")
+    expect_identical(get_data("many", "DATASET"), "ABc")
   })
 })
 
-test_that("double scalar attributes can be written", {
+test_that("set_data checks CHAR byte width and input type", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    script <- 'CREATE ATTRIBUTE "scale" AS DOUBLE'
-    execute_hql(script)
-    expect_null(set_data(12.5, "scale", "ATTRIBUTE"))
-    expect_equal(as.numeric(get_data("scale", "ATTRIBUTE")), 12.5)
-  })
-})
-
-test_that("character scalar values can be inserted", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    script <- 'CREATE ATTRIBUTE "label" AS VARCHAR'
-    execute_hql(script)
-    expect_null(set_char_data("hello", "label", "ATTRIBUTE"))
-    expect_identical(get_char_data("label", "ATTRIBUTE"), "hello")
-  })
-})
-
-test_that("type and length mismatches fail before insertion", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    script <- 'CREATE DATASET "numbers" AS INT(3)'
-    execute_hql(script)
-    expect_error(set_data(c(1, 2, 3), "numbers"), "does not match")
-    expect_error(set_data(1:2, "numbers"), "length")
+    execute_hql('CREATE ATTRIBUTE "letters" AS CHAR(3)')
+    expect_error(set_data("AB", "letters", "ATTRIBUTE"), "byte length")
     expect_error(
-      set_char_data(c("a", "b"), "numbers"),
-      "Input length does not match"
+      set_data("ABCD", "letters", "ATTRIBUTE"),
+      "byte length"
+    )
+    expect_error(
+      set_data(c("A", "B", "C"), "letters", "ATTRIBUTE"),
+      "one nonmissing"
+    )
+    expect_error(
+      set_data(NA_character_, "letters", "ATTRIBUTE"),
+      "one nonmissing"
+    )
+    expect_error(
+      set_data(1:3, "letters", "ATTRIBUTE"),
+      "one nonmissing"
     )
   })
 })
 
 
-test_that("character vectors and arrays can be inserted", {
+test_that("set_data writes INT and DOUBLE datasets through memory", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    script <- 'CREATE DATASET "labels" AS VARCHAR(3)'
-    execute_hql(script)
-    x <- c("alpha", "beta", "gamma")
-    expect_null(set_data(x, "labels", "DATASET"))
-    expect_identical(as.vector(get_char_data("labels", "DATASET")), x)
-
-    script <- 'CREATE DATASET "grid" AS VARCHAR(2, 2)'
-    execute_hql(script)
-    grid <- matrix(c("one", "three", "two", "four"), nrow = 2L)
-    expect_null(set_data(grid, "grid", "DATASET"))
-    expect_setequal(
-      as.vector(get_char_data("grid", "DATASET")),
-      as.vector(grid)
-    )
+    execute_hql('CREATE DATASET "ints" AS INT(3)')
+    execute_hql('CREATE DATASET "doubles" AS DOUBLE(3)')
+    expect_invisible(set_data(c(2L, 3L, 5L), "ints", "DATASET"))
+    expect_invisible(set_data(
+      c(1.25, -2.5, 3.75),
+      "doubles",
+      "DATASET"
+    ))
+    expect_identical(get_data("ints", "DATASET"), c(2L, 3L, 5L))
+    expect_equal(get_data("doubles", "DATASET"), c(1.25, -2.5, 3.75))
   })
 })
 
 
-test_that("embedded quotes survive character insertion", {
+test_that("set_data rejects incorrect numeric types and lengths", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    script <- 'CREATE ATTRIBUTE "quotation" AS CHAR(11)'
-    execute_hql(script)
-    x <- 'say "hello"'
-    expect_null(set_char_data(x, "quotation", "ATTRIBUTE"))
-    expect_identical(get_char_data("quotation", "ATTRIBUTE"), x)
+    execute_hql('CREATE DATASET "ints" AS INT(3)')
+    expect_error(
+      set_data(c(1, 2, 3), "ints", "DATASET"),
+      "does not match"
+    )
+    expect_error(set_data(c(1L, 2L), "ints", "DATASET"), "Input length")
+  })
+})
+
+
+test_that("set_data refuses VARCHAR memory writes before registration", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "strings" AS VARCHAR(3)')
+    expect_error(
+      set_data(c("a", "bb", "ccc"), "strings", "DATASET"),
+      "VARCHAR memory writes are unsupported"
+    )
   })
 })

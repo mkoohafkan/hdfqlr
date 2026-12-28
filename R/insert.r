@@ -28,41 +28,86 @@ set_data <- function(
   if (!is.null(otype)) {
     otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
   }
+
   dtype <- get_data_type(path, otype)
-  if (dtype %in% c("HDFQL_CHAR", "HDFQL_VARCHAR")) {
-    return(set_char_data(x, path, otype, parallel = parallel))
-  }
-  expected <- dtype_to_rtype(dtype)
-  actual <- if (inherits(x, "integer64")) "integer64" else typeof(x)
-  if (!identical(actual, expected)) {
+
+  # HDFql 2.6.0 documents broken variable-length memory redirection.
+  # Reject before calling the native wrapper, which can terminate R.
+  if (identical(dtype, "HDFQL_VARCHAR")) {
     stop(
-      "Input data type '",
-      actual,
-      "' does not match ",
-      dtype,
-      " (expected '",
-      expected,
-      "').",
+      "VARCHAR memory writes are unsupported in HDFql 2.6.0.",
       call. = FALSE
     )
   }
-  dims <- as.numeric(get_dimension(path, otype))
-  n <- if (length(dims)) prod(dims) else 1
-  if (length(x) != n) {
-    stop(
-      "Input length does not match the HDFql object dimensions.",
-      call. = FALSE
-    )
-  }
-  if (length(dims) > 1L && !is.null(dim(x)) && transpose) {
-    if (!identical(as.numeric(dim(x)), dims)) {
+
+  if (identical(dtype, "HDFQL_CHAR")) {
+    if (!is.character(x) || length(x) != 1L || anyNA(x)) {
       stop(
-        "Input array dimensions do not match the HDFql object.",
+        "CHAR memory writes require one nonmissing R string.",
         call. = FALSE
       )
     }
-    x <- aperm(x)
+
+    # The R wrapper's working CHAR memory representation is an integer
+    # vector containing the bytes of the string, not an R character vector.
+    bytes <- as.integer(charToRaw(x))
+    expected_size <- as.numeric(get_size(path, otype))
+    if (
+      length(expected_size) != 1L ||
+        is.na(expected_size) ||
+        !is.finite(expected_size) ||
+        expected_size < 0 ||
+        expected_size != floor(expected_size)
+    ) {
+      stop("Invalid HDFql object size.", call. = FALSE)
+    }
+    if (length(bytes) != expected_size) {
+      stop(
+        "String byte length does not match the HDFql object size ",
+        "(expected ",
+        expected_size,
+        ", got ",
+        length(bytes),
+        ").",
+        call. = FALSE
+      )
+    }
+    x <- bytes
+  } else {
+    expected <- dtype_to_rtype(dtype)
+    actual <- if (inherits(x, "integer64")) "integer64" else typeof(x)
+    if (!identical(actual, expected)) {
+      stop(
+        "Input data type '",
+        actual,
+        "' does not match ",
+        dtype,
+        " (expected '",
+        expected,
+        "').",
+        call. = FALSE
+      )
+    }
+
+    dims <- as.numeric(get_dimension(path, otype))
+    n <- if (length(dims)) prod(dims) else 1
+    if (length(x) != n) {
+      stop(
+        "Input length does not match the HDFql object dimensions.",
+        call. = FALSE
+      )
+    }
+    if (length(dims) > 1L && !is.null(dim(x)) && transpose) {
+      if (!identical(as.numeric(dim(x)), dims)) {
+        stop(
+          "Input array dimensions do not match the HDFql object.",
+          call. = FALSE
+        )
+      }
+      x <- aperm(x)
+    }
   }
+
   qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
   script <- sprintf(
     'INSERT INTO %s"%s"%s VALUES',
@@ -71,52 +116,4 @@ set_data <- function(
     if (parallel) " IN PARALLEL" else ""
   )
   execute_with_memory(script, x, "FROM")
-}
-
-
-#' Write Character Data to an HDF5 Object
-#'
-#' @inheritParams set_data
-#' @return Invisibly NULL on success.
-#'
-#' @keywords internal
-set_char_data <- function(x, path, otype = NULL, parallel = FALSE) {
-  if (!is.character(x) || anyNA(x) || !length(x)) {
-    stop(
-      "`x` must be a nonempty character vector without missing values.",
-      call. = FALSE
-    )
-  }
-  if (!is.null(otype)) {
-    otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
-  }
-  stopifnot(
-    is.logical(parallel),
-    length(parallel) == 1L,
-    !is.na(parallel)
-  )
-  dims <- as.numeric(get_dimension(path, otype))
-  expected <- if (length(dims)) prod(dims) else 1
-  if (length(x) != expected) {
-    stop(
-      "Input length does not match the HDFql object dimensions.",
-      call. = FALSE
-    )
-  }
-  # VALUES accepts a comma-separated sequence of quoted strings. Escape
-  # embedded double quotes by doubling them rather than rejecting input.
-  quoted <- paste0(
-    '"',
-    gsub('"', '""', as.vector(x), fixed = TRUE),
-    '"'
-  )
-  qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
-  script <- sprintf(
-    'INSERT INTO %s"%s"%s VALUES(%s)',
-    qualifier,
-    path,
-    if (parallel) " IN PARALLEL" else "",
-    paste(quoted, collapse = ", ")
-  )
-  execute_hql(script)
 }
