@@ -11,11 +11,9 @@ get_data(path, otype = NULL, transpose = TRUE, parallel = FALSE)
 
 \item{otype}{Optional object qualifier, DATASET or ATTRIBUTE.}
 
-\item{transpose}{Reorder array dimensions from native HDFql memory order
-to the order reported by SHOW DIMENSION.}
+\item{transpose}{Reorder native HDFql array order to R array order.}
 
-\item{parallel}{Request HDFql parallel selection. Requires a file opened
-in parallel and an MPI-enabled HDFql installation.}
+\item{parallel}{Request parallel selection (requires MPI-enabled HDFql).}
 }
 \value{
 An R vector or array.

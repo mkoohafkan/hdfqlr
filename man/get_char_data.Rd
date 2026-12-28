@@ -2,22 +2,23 @@
 % Please edit documentation in R/select.r
 \name{get_char_data}
 \alias{get_char_data}
-\title{Read Character Data from an HDF5 Dataset or Attribute}
+\title{Read Fixed-width CHAR Values Through Registered Memory}
 \usage{
-get_char_data(path, otype = NULL, parallel = FALSE)
+get_char_data(path, otype = NULL, transpose = TRUE, parallel = FALSE)
 }
 \arguments{
 \item{path}{Object path in the currently used HDF5 file.}
 
 \item{otype}{Optional object qualifier, DATASET or ATTRIBUTE.}
 
-\item{parallel}{Request HDFql parallel selection. Requires a file opened
-in parallel and an MPI-enabled HDFql installation.}
+\item{transpose}{Reorder native HDFql array order to R array order.}
+
+\item{parallel}{Request parallel selection (requires MPI-enabled HDFql).}
 }
 \value{
-Character vector of values read through the HDFql cursor.
+Character vector or array.
 }
 \description{
-Read Character Data from an HDF5 Dataset or Attribute
+Read Fixed-width CHAR Values Through Registered Memory
 }
 \keyword{internal}
