@@ -218,3 +218,25 @@ test_that("native VARCHAR support", {
     "for variable-length data in the R wrapper."
   ))
 })
+
+test_that("CHAR multidimensional declaration exposes expected metadata", {
+  tf <- tempfile(fileext = ".h5")
+
+  with_hql_file(tf, {
+    execute_hql(
+      'CREATE DATASET "matrix_char" AS CHAR(3, 2, 2)'
+    )
+
+    dtype <- get_data_type("matrix_char", "DATASET")
+    dims <- get_dimension("matrix_char", "DATASET")
+    size <- get_size("matrix_char", "DATASET")
+
+    expect_identical(dtype, "HDFQL_CHAR")
+
+    print(list(
+      dimensions = dims,
+      size = size,
+      element_count = if (length(dims)) prod(as.numeric(dims)) else 1
+    ))
+  })
+})
