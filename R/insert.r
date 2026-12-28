@@ -1,12 +1,11 @@
 #' Write Data to an HDF5 Dataset or Attribute
 #'
-#' @param x R vector or array containing the values to write.
+#' @param x R vector or array of values to write.
 #' @param path Object path in the current HDF5 file.
-#' @param otype Optional qualifier: DATASET or ATTRIBUTE.
+#' @param otype Optional DATASET or ATTRIBUTE qualifier.
 #' @param transpose Reorder R arrays to native HDFql memory order.
 #' @param parallel Request parallel insertion (requires MPI-enabled HDFql).
 #' @return Invisibly NULL on success.
-#'
 #' @keywords internal
 set_data <- function(
   x,
@@ -30,9 +29,6 @@ set_data <- function(
   }
 
   dtype <- get_data_type(path, otype)
-
-  # HDFql 2.6.0 documents broken variable-length memory redirection.
-  # Reject before calling the native wrapper, which can terminate R.
   if (identical(dtype, "HDFQL_VARCHAR")) {
     stop(
       "VARCHAR memory writes are unsupported in HDFql 2.6.0.",
@@ -40,39 +36,77 @@ set_data <- function(
     )
   }
 
+  shape <- as.numeric(get_dimension(path, otype))
+  if (
+    any(!is.finite(shape)) ||
+      any(shape < 0) ||
+      any(shape != floor(shape)) ||
+      prod(shape) > .Machine$integer.max
+  ) {
+    stop("Unsupported HDFql object dimensions.", call. = FALSE)
+  }
+  count <- if (length(shape)) prod(shape) else 1L
+
   if (identical(dtype, "HDFQL_CHAR")) {
-    if (!is.character(x) || length(x) != 1L || anyNA(x)) {
+    if (!is.character(x) || anyNA(x) || length(x) != count) {
       stop(
-        "CHAR memory writes require one nonmissing R string.",
+        "CHAR input must contain one nonmissing string per HDFql element.",
+        call. = FALSE
+      )
+    }
+    if (
+      length(shape) > 1L &&
+        !is.null(dim(x)) &&
+        transpose &&
+        !identical(as.numeric(dim(x)), shape)
+    ) {
+      stop(
+        "Input array dimensions do not match the HDFql object.",
         call. = FALSE
       )
     }
 
-    # The R wrapper's working CHAR memory representation is an integer
-    # vector containing the bytes of the string, not an R character vector.
-    bytes <- as.integer(charToRaw(x))
-    expected_size <- as.numeric(get_size(path, otype))
+    size <- get_size(path, otype)
     if (
-      length(expected_size) != 1L ||
-        is.na(expected_size) ||
-        !is.finite(expected_size) ||
-        expected_size < 0 ||
-        expected_size != floor(expected_size)
+      length(size) != 1L ||
+        is.na(size) ||
+        size < bit64::as.integer64(0) ||
+        size > bit64::as.integer64(.Machine$integer.max)
     ) {
-      stop("Invalid HDFql object size.", call. = FALSE)
+      stop("Unsupported CHAR buffer size.", call. = FALSE)
     }
-    if (length(bytes) != expected_size) {
+    total <- as.integer(size)
+    if (count == 0L) {
+      if (total != 0L) {
+        stop("CHAR size and dimensions disagree.", call. = FALSE)
+      }
+      stop("Empty CHAR memory writes are not supported.", call. = FALSE)
+    }
+    if (total == 0L || total %% count != 0L) {
       stop(
-        "String byte length does not match the HDFql object size ",
-        "(expected ",
-        expected_size,
-        ", got ",
-        length(bytes),
-        ").",
+        "CHAR size is not divisible by the number of elements.",
         call. = FALSE
       )
     }
-    x <- bytes
+    width <- as.integer(total / count)
+    if (length(shape) > 1L && !is.null(dim(x)) && transpose) {
+      x <- aperm(x)
+    }
+    strings <- as.vector(x)
+    parts <- lapply(strings, function(value) {
+      bytes <- as.integer(charToRaw(value))
+      if (length(bytes) > width) {
+        stop(
+          "String byte length exceeds the fixed CHAR width.",
+          call. = FALSE
+        )
+      }
+      c(bytes, integer(width - length(bytes)))
+    })
+    buffer <- as.integer(unlist(parts, use.names = FALSE))
+    if (length(buffer) != total) {
+      stop("Constructed CHAR buffer has incorrect size.", call. = FALSE)
+    }
   } else {
     expected <- dtype_to_rtype(dtype)
     actual <- if (inherits(x, "integer64")) "integer64" else typeof(x)
@@ -88,23 +122,22 @@ set_data <- function(
         call. = FALSE
       )
     }
-
-    dims <- as.numeric(get_dimension(path, otype))
-    n <- if (length(dims)) prod(dims) else 1
-    if (length(x) != n) {
+    if (length(x) != count) {
       stop(
         "Input length does not match the HDFql object dimensions.",
         call. = FALSE
       )
     }
-    if (length(dims) > 1L && !is.null(dim(x)) && transpose) {
-      if (!identical(as.numeric(dim(x)), dims)) {
+    if (length(shape) > 1L && !is.null(dim(x)) && transpose) {
+      if (!identical(as.numeric(dim(x)), shape)) {
         stop(
           "Input array dimensions do not match the HDFql object.",
           call. = FALSE
         )
       }
-      x <- aperm(x)
+      buffer <- aperm(x)
+    } else {
+      buffer <- x
     }
   }
 
@@ -115,5 +148,5 @@ set_data <- function(
     path,
     if (parallel) " IN PARALLEL" else ""
   )
-  execute_with_memory(script, x, "FROM")
+  execute_with_memory(script, buffer, "FROM")
 }
