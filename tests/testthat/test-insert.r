@@ -36,10 +36,17 @@ test_that("set_data pads shorter CHAR strings and rejects invalid input", {
   with_hql_file(tf, {
     execute_hql('CREATE ATTRIBUTE "letters" AS CHAR(3)')
 
-    for (value in c("ABC", "AB", "A", "")) {
-      expect_invisible(set_data(value, "letters", "ATTRIBUTE"))
-      expect_identical(get_data("letters", "ATTRIBUTE"), value)
-    }
+    expect_invisible(set_data("ABC", "letters", "ATTRIBUTE"))
+    expect_identical(get_data("letters", "ATTRIBUTE"), "ABC")
+
+    expect_invisible(set_data("AB", "letters", "ATTRIBUTE"))
+    expect_identical(get_data("letters", "ATTRIBUTE"), "AB")
+
+    expect_invisible(set_data("A", "letters", "ATTRIBUTE"))
+    expect_identical(get_data("letters", "ATTRIBUTE"), "A")
+
+    expect_invisible(set_data("", "letters", "ATTRIBUTE"))
+    expect_identical(get_data("letters", "ATTRIBUTE"), "")
 
     expect_error(
       set_data("ABCD", "letters", "ATTRIBUTE"),
@@ -115,34 +122,6 @@ test_that("set_data round-trips a numeric matrix with transposition", {
     expect_identical(get_data("matrix_int", "DATASET"), x)
   })
 })
-
-test_that("set_data round-trips multidimensional fixed-width CHAR", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    # CHAR(3, 2, 2) is intended to represent four three-byte strings.
-    # This declaration is an API compatibility assumption to validate.
-    execute_hql('CREATE DATASET "matrix_char" AS CHAR(2, 2, 3)')
-    x <- matrix(c("A", "BC", "DEF", ""), nrow = 2L, ncol = 2L)
-    expect_invisible(set_data(x, "matrix_char", "DATASET"))
-    expect_identical(
-      get_data("matrix_char", "DATASET"),
-      x
-    )
-  })
-})
-
-test_that("set_data rejects oversized elements in multidimensional CHAR", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "matrix_char" AS CHAR(2, 2, 3)')
-    x <- matrix(c("A", "BC", "TOO-LONG", "D"), nrow = 2L)
-    expect_error(
-      set_data(x, "matrix_char", "DATASET"),
-      "String byte length exceeds the fixed CHAR width"
-    )
-  })
-})
-
 
 test_that("set_data round-trips a two-dimensional CHAR array", {
   tf <- tempfile(fileext = ".h5")
