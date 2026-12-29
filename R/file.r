@@ -2,10 +2,12 @@
 #'
 #' @param path Path to an HDF5 file.
 #' @param use If TRUE, make the newly created file current.
+#' @param truncate If TRUE, overwrite an existing file, permanently
+#'   deleting its contents.
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_file <- function(path, use = TRUE) {
+create_file <- function(path, use = TRUE, truncate = FALSE) {
   stopifnot(
     is.character(path),
     length(path) == 1L,
@@ -17,21 +19,34 @@ hql_create_file <- function(path, use = TRUE) {
     length(use) == 1L,
     !is.na(use)
   )
-  verb <- if (use) "CREATE AND USE FILE" else "CREATE FILE"
+  stopifnot(
+    is.logical(truncate),
+    length(truncate) == 1L,
+    !is.na(truncate)
+  )
+
+  verb <- paste(
+    "CREATE",
+    if (truncate) "TRUNCATE",
+    if (use) "AND USE",
+    "FILE"
+  )
+
   script <- sprintf('%s "%s"', verb, path)
   execute_hql(script)
+
   invisible(path)
 }
 
 
 #' Open an HDF5 File
 #'
-#' @inheritParams hql_create_file
+#' @inheritParams create_file
 #' @param readonly Open the file without write permissions.
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_use_file <- function(path, readonly = FALSE) {
+use_file <- function(path, readonly = FALSE) {
   stopifnot(
     is.character(path),
     length(path) == 1L,
@@ -52,13 +67,40 @@ hql_use_file <- function(path, readonly = FALSE) {
 
 #' Close HDF5 Files
 #'
-#' @param all If TRUE, close all open files; otherwise close the current file.
-#' @return Invisibly NULL.
+#' @param path Optional path to an open HDF5 file.
+#'   If NULL, close the currently used file.
+#' @param all If TRUE, close all open HDF5 files.
+#' @return Invisibly NULL on success.
 #'
 #' @keywords internal
-hql_close_file <- function(all = FALSE) {
-  stopifnot(is.logical(all), length(all) == 1L, !is.na(all))
-  script <- if (all) "CLOSE ALL FILE" else "CLOSE FILE"
+close_file <- function(path = NULL, all = FALSE) {
+  if (!is.null(path)) {
+    stopifnot(
+      is.character(path),
+      length(path) == 1L,
+      !is.na(path),
+      nzchar(path)
+    )
+  }
+
+  stopifnot(
+    is.logical(all),
+    length(all) == 1L,
+    !is.na(all)
+  )
+
+  if (all && !is.null(path)) {
+    stop("Cannot specify both `path` and `all = TRUE`.", call. = FALSE)
+  }
+
+  script <- if (all) {
+    "CLOSE ALL FILE"
+  } else if (!is.null(path)) {
+    sprintf('CLOSE FILE "%s"', path)
+  } else {
+    "CLOSE FILE"
+  }
+
   execute_hql(script)
   invisible(NULL)
 }
@@ -69,8 +111,29 @@ hql_close_file <- function(all = FALSE) {
 #' @return Invisibly NULL.
 #'
 #' @keywords internal
-hql_flush_file <- function() {
+flush_file <- function() {
   script <- "FLUSH"
   execute_hql(script)
   invisible(NULL)
+}
+
+
+#' Drop an HDF5 File
+#'
+#' Permanently delete an existing HDF5 file.
+#'
+#' @param path Path to the HDF5 file.
+#' @return Invisibly NULL on success.
+#'
+#' @keywords internal
+drop_file <- function(path) {
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+
+  script <- sprintf('DROP FILE "%s"', path)
+  execute_hql(script)
 }
