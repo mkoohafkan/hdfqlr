@@ -142,7 +142,7 @@ hql_load <- function(path = hql_lib_default_dir()) {
     )
   }
 
-  wrapper <- hql_initialize_wrapper(
+  wrapper <- initialize_wrapper(
     installation[["wrapper"]],
     dlls[[2L]][["name"]]
   )

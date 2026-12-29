@@ -201,7 +201,7 @@ hql_normalize_constants <- function(wrapper) {
 #' @return Private environment containing wrapper definitions.
 #'
 #' @keywords internal
-hql_initialize_wrapper <- function(file, shared_library) {
+initialize_wrapper <- function(file, shared_library) {
   if (
     !is.character(shared_library) ||
       length(shared_library) != 1L ||

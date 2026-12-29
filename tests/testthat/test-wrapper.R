@@ -185,9 +185,9 @@ test_that("hql_normalize_constants rejects non-integer or out-of-range values", 
 })
 
 
-test_that("hql_initialize_wrapper evaluates definitions and normalizes constants", {
+test_that("initialize_wrapper evaluates definitions and normalizes constants", {
   file <- make_test_init_wrapper_file(include_mpi = TRUE)
-  wrapper <- hql_initialize_wrapper(file, "HDFql")
+  wrapper <- initialize_wrapper(file, "HDFql")
 
   expect_identical(wrapper$hdfql_shared_library, "HDFql")
   expect_identical(wrapper$HDFQL_VERSION, "2.6.0")
@@ -198,15 +198,15 @@ test_that("hql_initialize_wrapper evaluates definitions and normalizes constants
 })
 
 
-test_that("hql_initialize_wrapper works without an MPI section", {
+test_that("initialize_wrapper works without an MPI section", {
   file <- make_test_init_wrapper_file(include_mpi = FALSE)
-  wrapper <- hql_initialize_wrapper(file, "HDFql")
+  wrapper <- initialize_wrapper(file, "HDFql")
 
   expect_identical(wrapper$wrapper_test_function(), "ok")
 })
 
 
-test_that("hql_initialize_wrapper rejects invalid shared library names", {
+test_that("initialize_wrapper rejects invalid shared library names", {
   for (shared_library in list(
     "",
     NA_character_,
@@ -214,7 +214,7 @@ test_that("hql_initialize_wrapper rejects invalid shared library names", {
     1L
   )) {
     expect_error(
-      hql_initialize_wrapper("unused.R", shared_library),
+      initialize_wrapper("unused.R", shared_library),
       "Invalid HDFql shared library name"
     )
   }
