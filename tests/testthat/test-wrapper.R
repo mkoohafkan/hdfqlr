@@ -10,8 +10,14 @@ test_that("hql_wrapper_sections extracts and names sections", {
     names(sections),
     c("FIRST SECTION", "SECOND SECTION")
   )
-  expect_true(any(grepl("first_marker", sections[["FIRST SECTION"]])))
-  expect_true(any(grepl("second_marker", sections[["SECOND SECTION"]])))
+  expect_identical(
+    grep("first_marker", sections[["FIRST SECTION"]]),
+    4L
+  )
+  expect_identical(
+    grep("second_marker", sections[["SECOND SECTION"]]),
+    4L
+  )
 })
 
 
@@ -92,7 +98,7 @@ test_that(".hql_integer_constants returns the supported version's constants", {
   constants <- .hql_integer_constants("2.6.0")
 
   expect_type(constants, "character")
-  expect_true(length(constants) > 0L)
+  expect_gt(length(constants), 0L)
   expect_all_false(duplicated(constants))
   expect_in(
     c(
@@ -121,10 +127,19 @@ test_that("hql_normalize_constants converts listed constants to integers", {
   constants <- .hql_integer_constants("2.6.0")
   normalized <- mget(constants, envir = wrapper, inherits = FALSE)
 
-  expect_true(all(vapply(normalized, is.integer, logical(1))))
-  expect_identical(wrapper$HDFQL_YES, 1L)
-  expect_identical(wrapper$HDFQL_VERSION, "2.6.0")
-  expect_identical(wrapper$OTHER_VALUE, "leave unchanged")
+  expect_all_true(vapply(normalized, is.integer, logical(1)))
+  expect_identical(
+    wrapper$HDFQL_YES,
+    1L
+  )
+  expect_identical(
+    wrapper$HDFQL_VERSION,
+    "2.6.0"
+  )
+  expect_identical(
+    wrapper$OTHER_VALUE,
+    "leave unchanged"
+  )
 })
 
 
@@ -194,7 +209,7 @@ test_that("initialize_wrapper evaluates definitions and normalizes constants", {
   expect_identical(wrapper$HDFQL_YES, 1L)
   expect_identical(wrapper$wrapper_test_function(), "ok")
   expect_identical(parent.env(wrapper), asNamespace("hdfqlr"))
-  expect_true(is.function(wrapper$setRefClass))
+  expect_type(wrapper$setRefClass, "closure")
 })
 
 
