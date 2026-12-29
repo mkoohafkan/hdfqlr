@@ -15,10 +15,9 @@ This package provides an R interface to HDF files using the
 hdfqlr uses the following \code{\link[=options]{options()}} to configure behavior:
 
 \itemize{
-\item \code{hdfqlr.dir}: The HDFql install directory.
+\item \code{hql.lib}: The HDFql install directory.
+\item \code{hql.autoload}: The HDFql install directory.
 }
-Alternatively, the HDFql install directory can be saved to an
-environment variable \code{HDFQL_DIR}.
 }
 
 \seealso{

@@ -4,7 +4,7 @@
 \alias{hql_load}
 \title{Load HDFql DLLs}
 \usage{
-hql_load(path = hql_lib_default_dir())
+hql_load(path = getOption("hql.lib"))
 }
 \arguments{
 \item{path}{Installation directory containing the HDFql libraries and

@@ -99,8 +99,11 @@ stop_not_loaded <- function() {
 #' hql_is_loaded()
 #' }
 #' @export
-hql_load <- function(path = hql_lib_default_dir()) {
-  # Validate contents and obtain canonical paths in a single operation.
+hql_load <- function(path = getOption("hql.lib")) {
+  if (is.null(path)) {
+    path <- hql_lib_default_dir()
+  }
+  # Validate contents and obtain canonical paths
   installation <- hql_lib_validate(path)
   libraries <- unname(installation[c("c_library", "wrapper_library")])
   directory <- dirname(libraries[[1L]])

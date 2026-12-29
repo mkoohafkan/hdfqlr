@@ -8,10 +8,9 @@
 #' hdfqlr uses the following [options()] to configure behavior:
 #'
 #' \itemize{
-#'   \item `hdfqlr.dir`: The HDFql install directory.
+#'   \item `hql.lib`: The HDFql install directory.
+#'   \item `hql.autoload`: The HDFql install directory.
 #' }
-#' Alternatively, the HDFql install directory can be saved to an
-#' environment variable `HDFQL_DIR`.
 #'
 #' @docType package
 #' @name hdfqlr
