@@ -1,7 +1,7 @@
 #' Show the Type of an HDF5 Object
 #'
 #' @param path Object path in the currently used HDF5 file.
-#' @return An HDFQL_* object type name.
+#' @return HDFQL_* object type name.
 #'
 #' @keywords internal
 get_object_type <- function(path) {
@@ -18,8 +18,8 @@ get_object_type <- function(path) {
 #' Show an HDF5 Object's Data Type
 #'
 #' @param path Dataset or attribute path.
-#' @param otype Optional object qualifier: DATASET or ATTRIBUTE.
-#' @return An HDFQL_* data type name.
+#' @param otype Optional qualifier: DATASET or ATTRIBUTE.
+#' @return HDFQL_* data type name.
 #'
 #' @keywords internal
 get_data_type <- function(path, otype = NULL) {
@@ -41,8 +41,8 @@ get_data_type <- function(path, otype = NULL) {
 #' Show an HDF5 Object's Dimensions
 #'
 #' @inheritParams get_data_type
-#' @param max If TRUE, return maximum rather than current dimensions.
-#' @return A vector of HDFQL_BIGINT dimensions; empty for scalar objects.
+#' @param max If TRUE, return maximum dimensions.
+#' @return integer64 dimensions, empty for scalar objects.
 #'
 #' @keywords internal
 get_dimension <- function(path, otype = NULL, max = FALSE) {
@@ -65,7 +65,7 @@ get_dimension <- function(path, otype = NULL, max = FALSE) {
 #' Show an HDF5 Object's Character Set
 #'
 #' @inheritParams get_data_type
-#' @return An HDFQL_* character set name, including HDFQL_UNDEFINED.
+#' @return HDFQL_* character-set name.
 #'
 #' @keywords internal
 get_charset <- function(path, otype = NULL) {
@@ -108,7 +108,7 @@ get_size <- function(path, otype = NULL) {
 
 #' Show the Size of an HDF5 File
 #'
-#' @param path Optional file path; NULL refers to the currently used file.
+#' @param path Optional file path; NULL refers to the current file.
 #' @return HDFQL_BIGINT byte count.
 #'
 #' @keywords internal
@@ -125,20 +125,50 @@ get_file_size <- function(path = NULL) {
   values[[1L]]
 }
 
-#' Show Attribute Names of an HDF5 Object
+
+#' List HDF5 Objects
 #'
-#' @param path Group or dataset path; NULL refers to the current group.
-#' @return Character vector of attribute names.
+#' @param path Optional group or dataset path. NULL lists the current group.
+#' @param otype Optional filter: GROUP, DATASET, ATTRIBUTE, LINK,
+#'   SOFT LINK, or EXTERNAL LINK.
+#' @param where Optional HDFql WHERE expression. Not supported in HDFql
+#'   2.6.0 due to a documented upstream defect.
+#' @return Character vector of object names.
 #'
 #' @keywords internal
-get_attr_names <- function(path = NULL) {
-  if (is.null(path)) {
-    script <- "SHOW ATTRIBUTE"
-  } else {
-    script <- sprintf(
-      'SHOW ATTRIBUTE "%s"',
-      paste0(sub('/$', '', path), '/')
+get_object_names <- function(path = NULL, otype = NULL, where = NULL) {
+  if (!is.null(where)) {
+    stop(
+      "SHOW WHERE is unsupported in HDFql 2.6.0 due to a documented upstream issue.",
+      call. = FALSE
     )
+  }
+  if (!is.null(path)) {
+    stopifnot(
+      is.character(path),
+      length(path) == 1L,
+      !is.na(path),
+      nzchar(path)
+    )
+  }
+  if (!is.null(otype)) {
+    otype <- match.arg(
+      otype,
+      c(
+        "GROUP",
+        "DATASET",
+        "ATTRIBUTE",
+        "LINK",
+        "SOFT LINK",
+        "EXTERNAL LINK"
+      )
+    )
+  }
+  qualifier <- if (is.null(otype)) "" else paste0(" ", otype)
+  script <- if (is.null(path)) {
+    paste0("SHOW", qualifier)
+  } else {
+    sprintf('SHOW%s "%s"', qualifier, paste0(sub('/$', '', path), '/'))
   }
   get_cursor_values(script)
 }

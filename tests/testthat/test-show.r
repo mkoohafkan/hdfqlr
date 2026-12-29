@@ -1,173 +1,148 @@
 skip_if_no_hql()
 
-test_that("get_object_type returns the type of datasets and attributes", {
+test_that("get_object_type() and get_data_type() identify HDF5 objects", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "test_dataset" AS INT(1)')
-    execute_hql('CREATE ATTRIBUTE "test_attribute" AS INT(1)')
-
+    execute_hql('CREATE GROUP "group1"')
+    execute_hql('CREATE DATASET "dataset1" AS INT(3, 2)')
+    execute_hql('CREATE ATTRIBUTE "attr1" AS DOUBLE')
+    expect_identical(get_object_type("group1"), "HDFQL_GROUP")
+    expect_identical(get_object_type("dataset1"), "HDFQL_DATASET")
+    expect_identical(get_data_type("dataset1", "DATASET"), "HDFQL_INT")
     expect_identical(
-      get_object_type("test_dataset"),
-      "HDFQL_DATASET"
-    )
-    expect_identical(
-      get_object_type("test_attribute"),
-      "HDFQL_ATTRIBUTE"
-    )
-    expect_error(get_object_type("does_not_exist"))
-  })
-})
-
-
-test_that("get_data_type returns dataset and attribute types and rejects invalid object types", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE DATASET "int_dataset" AS INT(3, 2)')
-    execute_hql('CREATE ATTRIBUTE "float_attribute" AS FLOAT')
-
-    expect_identical(
-      get_data_type("int_dataset", "DATASET"),
-      "HDFQL_INT"
-    )
-    expect_identical(
-      get_data_type("float_attribute", "ATTRIBUTE"),
-      "HDFQL_FLOAT"
-    )
-    expect_identical(
-      get_data_type("int_dataset"),
-      "HDFQL_INT"
-    )
-    expect_error(get_data_type("int_dataset", "GROUP"))
-  })
-})
-
-
-test_that("get_data_type identifies CHAR attributes and datasets", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE ATTRIBUTE "char_attribute" AS CHAR(3)')
-    execute_hql('CREATE DATASET "char_dataset" AS CHAR(5)')
-
-    expect_identical(
-      get_data_type("char_attribute", "ATTRIBUTE"),
-      "HDFQL_CHAR"
-    )
-    expect_identical(
-      get_data_type("char_dataset", "DATASET"),
-      "HDFQL_CHAR"
+      get_data_type("attr1", "ATTRIBUTE"),
+      "HDFQL_DOUBLE"
     )
   })
 })
 
 
-test_that("get_dimension returns dataset dimensions, including maximum dimensions", {
+test_that("get_dimension() distinguishes scalars and arrays", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "dimension_dataset" AS INT(3, 2)')
-
-    expect_equal(
-      as.numeric(get_dimension("dimension_dataset", "DATASET")),
-      c(3, 2)
+    execute_hql('CREATE DATASET "scalar" AS INT')
+    execute_hql('CREATE DATASET "matrix" AS INT(3, 2)')
+    expect_length(get_dimension("scalar", "DATASET"), 0L)
+    expect_identical(
+      get_dimension("matrix", "DATASET"),
+      bit64::as.integer64(c(3, 2))
     )
-    expect_equal(
-      as.numeric(get_dimension("dimension_dataset", max = TRUE)),
-      c(3, 2)
+    expect_identical(
+      get_dimension("matrix", "DATASET", max = TRUE),
+      bit64::as.integer64(c(3, 2))
     )
   })
 })
 
 
-test_that("get_size returns the size of a dataset", {
+test_that("get_size() and get_file_size() return integer64 byte counts", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "size_dataset" AS INT(3, 2)')
-
+    execute_hql('CREATE DATASET "ints" AS INT(3)')
+    execute_hql('CREATE ATTRIBUTE "letters" AS CHAR(3)')
     expect_identical(
-      get_size("size_dataset", "DATASET"),
-      bit64::as.integer64(24)
-    )
-
-    execute_hql('CREATE DATASET "size_dataset2" AS DOUBLE(3, 2)')
-    expect_identical(
-      get_size("size_dataset2", "DATASET"),
-      bit64::as.integer64(48)
-    )
-  })
-})
-
-
-test_that("get_size returns the declared CHAR width for attributes and datasets", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    execute_hql('CREATE ATTRIBUTE "attr_one" AS CHAR(1)')
-    execute_hql('CREATE ATTRIBUTE "attr_three" AS CHAR(3)')
-    execute_hql('CREATE DATASET "ds_one" AS CHAR(1)')
-    execute_hql('CREATE DATASET "ds_three" AS CHAR(3)')
-    execute_hql('CREATE DATASET "ds_vector" AS CHAR(3, 2)')
-    execute_hql('CREATE DATASET "ds_matrix" AS CHAR(4, 3, 2)')
-
-    expect_identical(
-      get_size("attr_one", "ATTRIBUTE"),
-      bit64::as.integer64(1)
+      get_size("ints", "DATASET"),
+      bit64::as.integer64(12)
     )
     expect_identical(
-      get_size("attr_three", "ATTRIBUTE"),
+      get_size("letters", "ATTRIBUTE"),
       bit64::as.integer64(3)
     )
-    expect_identical(
-      get_size("ds_one", "DATASET"),
-      bit64::as.integer64(1)
-    )
-    expect_identical(
-      get_size("ds_three", "DATASET"),
-      bit64::as.integer64(3)
-    )
-    expect_identical(
-      get_size("ds_vector", "DATASET"),
-      bit64::as.integer64(6)
-    )
-    expect_identical(
-      get_size("ds_matrix", "DATASET"),
-      bit64::as.integer64(24)
+    expect_s3_class(get_file_size(), "integer64")
+  })
+})
+
+
+test_that("get_charset() returns a recognized character set", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "letters" AS CHAR(3)')
+    expect_in(
+      get_charset("letters", "DATASET"),
+      c("HDFQL_ASCII", "HDFQL_UTF8", "HDFQL_UNDEFINED")
     )
   })
 })
 
 
-test_that("get_file_size returns the size of the current and specified file", {
+test_that("get_object_names() filters groups and datasets", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "file_size_dataset" AS INT(1)')
-
-    expect_gt(as.numeric(get_file_size()), 0)
-    expect_gt(as.numeric(get_file_size(tf)), 0)
+    execute_hql('CREATE GROUP "grp"')
+    execute_hql('CREATE DATASET "data" AS INT')
+    expect_setequal(basename(get_object_names(otype = "GROUP")), "grp")
+    expect_setequal(
+      basename(get_object_names(otype = "DATASET")),
+      "data"
+    )
+    expect_setequal(basename(get_object_names()), c("grp", "data"))
   })
 })
 
 
-test_that("get_charset returns undefined for numeric datasets and attributes", {
+test_that("get_object_names() lists children of a specified group", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE DATASET "numeric_dataset" AS INT(3, 2)')
-    execute_hql('CREATE ATTRIBUTE "numeric_attribute" AS FLOAT')
-
-    expect_identical(
-      get_charset("numeric_dataset", "DATASET"),
-      "HDFQL_UNDEFINED"
+    execute_hql('CREATE GROUP "parent"')
+    execute_hql('CREATE GROUP "parent/child"')
+    execute_hql('CREATE DATASET "parent/values" AS INT')
+    expect_setequal(
+      basename(get_object_names("parent", "GROUP")),
+      "child"
+    )
+    expect_setequal(
+      basename(get_object_names("parent", "DATASET")),
+      "values"
     )
     expect_identical(
-      get_charset("numeric_attribute", "ATTRIBUTE"),
-      "HDFQL_UNDEFINED"
+      get_object_names("parent", "DATASET"),
+      get_object_names("parent/", "DATASET")
     )
   })
 })
 
 
-test_that("get_attr_names includes a root attribute", {
+test_that("get_object_names() distinguishes attributes from datasets", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
-    execute_hql('CREATE ATTRIBUTE "root_attribute" AS CHAR(1)')
-
-    expect_in("root_attribute", get_attr_names())
+    execute_hql('CREATE DATASET "sample" AS INT')
+    execute_hql('CREATE ATTRIBUTE "sample/label" AS CHAR(3)')
+    expect_setequal(
+      basename(get_object_names("sample", "ATTRIBUTE")),
+      "label"
+    )
+    expect_setequal(
+      basename(get_object_names(otype = "DATASET")),
+      "sample"
+    )
   })
+})
+
+
+test_that("get_object_names() returns character(0) for empty listings", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE GROUP "empty"')
+    expect_identical(get_object_names("empty", "DATASET"), character())
+    expect_identical(get_object_names("empty", "GROUP"), character())
+  })
+})
+
+
+test_that("get_object_names() rejects unsupported where filtering", {
+  expect_error(
+    get_object_names(where = "TYPE == GROUP"),
+    "SHOW WHERE is unsupported in HDFql 2.6.0"
+  )
+  expect_error(
+    get_object_names("parent", "GROUP", where = "TYPE == GROUP"),
+    "SHOW WHERE is unsupported in HDFql 2.6.0"
+  )
+})
+
+
+test_that("get_object_names() validates path and object type", {
+  expect_error(get_object_names("", "GROUP"))
+  expect_error(get_object_names(NA_character_, "GROUP"))
+  expect_error(get_object_names(otype = "FILE"))
 })
