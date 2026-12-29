@@ -9,12 +9,12 @@ get_dimension(path, otype = NULL, max = FALSE)
 \arguments{
 \item{path}{Dataset or attribute path.}
 
-\item{otype}{Optional object qualifier: DATASET or ATTRIBUTE.}
+\item{otype}{Optional qualifier: DATASET or ATTRIBUTE.}
 
-\item{max}{If TRUE, return maximum rather than current dimensions.}
+\item{max}{If TRUE, return maximum dimensions.}
 }
 \value{
-A vector of HDFQL_BIGINT dimensions; empty for scalar objects.
+integer64 dimensions, empty for scalar objects.
 }
 \description{
 Show an HDF5 Object's Dimensions

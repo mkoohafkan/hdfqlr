@@ -9,10 +9,10 @@ get_data_type(path, otype = NULL)
 \arguments{
 \item{path}{Dataset or attribute path.}
 
-\item{otype}{Optional object qualifier: DATASET or ATTRIBUTE.}
+\item{otype}{Optional qualifier: DATASET or ATTRIBUTE.}
 }
 \value{
-An HDFQL_* data type name.
+HDFQL_* data type name.
 }
 \description{
 Show an HDF5 Object's Data Type

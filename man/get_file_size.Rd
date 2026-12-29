@@ -7,7 +7,7 @@
 get_file_size(path = NULL)
 }
 \arguments{
-\item{path}{Optional file path; NULL refers to the currently used file.}
+\item{path}{Optional file path; NULL refers to the current file.}
 }
 \value{
 HDFQL_BIGINT byte count.

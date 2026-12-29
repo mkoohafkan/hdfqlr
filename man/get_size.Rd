@@ -9,7 +9,7 @@ get_size(path, otype = NULL)
 \arguments{
 \item{path}{Dataset or attribute path.}
 
-\item{otype}{Optional object qualifier: DATASET or ATTRIBUTE.}
+\item{otype}{Optional qualifier: DATASET or ATTRIBUTE.}
 }
 \value{
 HDFQL_BIGINT byte count.

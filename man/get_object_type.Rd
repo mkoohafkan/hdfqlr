@@ -10,7 +10,7 @@ get_object_type(path)
 \item{path}{Object path in the currently used HDF5 file.}
 }
 \value{
-An HDFQL_* object type name.
+HDFQL_* object type name.
 }
 \description{
 Show the Type of an HDF5 Object
