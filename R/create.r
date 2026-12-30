@@ -1,5 +1,3 @@
-# HDF5 object creation. File creation belongs to file.r.
-
 #' Create an HDF5 Group
 #'
 #' @param path Name or path of the object within the current HDF5 file.
@@ -8,7 +6,7 @@
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_group <- function(path, use = FALSE, truncate = FALSE) {
+create_group <- function(path, use = FALSE, truncate = FALSE) {
   stopifnot(
     is.character(path),
     length(path) == 1L,
@@ -33,46 +31,46 @@ hql_create_group <- function(path, use = FALSE, truncate = FALSE) {
 
 #' Create an HDF5 Dataset
 #'
-#' @inheritParams hql_create_group
+#' @inheritParams create_group
 #' @param dtype HDFql data type, e.g. `"INT"` or `"DOUBLE"`.
 #' @param dims Optional positive integer dimensions; NULL creates a scalar.
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_dataset <- function(
+create_dataset <- function(
   path,
   dtype,
   dims = NULL,
   truncate = FALSE
 ) {
-  hql_create_typed_object("DATASET", path, dtype, dims, truncate)
+  create_typed_object("DATASET", path, dtype, dims, truncate)
 }
 
 
 #' Create an HDF5 Attribute
 #'
-#' @inheritParams hql_create_dataset
+#' @inheritParams create_dataset
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_attribute <- function(
+create_attribute <- function(
   path,
   dtype,
   dims = NULL,
   truncate = FALSE
 ) {
-  hql_create_typed_object("ATTRIBUTE", path, dtype, dims, truncate)
+  create_typed_object("ATTRIBUTE", path, dtype, dims, truncate)
 }
 
 
 #' Create a Typed HDF5 Object
 #'
 #' @param kind Either DATASET or ATTRIBUTE.
-#' @inheritParams hql_create_dataset
+#' @inheritParams create_dataset
 #' @return Invisibly, `path`.
 #'
 #' @keywords internal
-hql_create_typed_object <- function(
+create_typed_object <- function(
   kind,
   path,
   dtype,
@@ -127,6 +125,72 @@ hql_create_typed_object <- function(
   }
   action <- if (truncate) "CREATE TRUNCATE" else "CREATE"
   script <- sprintf('%s %s "%s" AS %s', action, kind, path, dtype)
+  execute_hql(script)
+  invisible(path)
+}
+
+
+#' Create a Link
+#'
+#' @param path Name or path of the new link in the current HDF5 file.
+#' @param target Path of the referenced object.
+#' @param type Create a "soft" or "hard" link.
+#' @return Invisibly, `path`.
+#'
+#' @keywords internal
+create_link <- function(path, target, type = c("hard", "soft")) {
+  type <- match.arg(type, c("hard", "soft"))
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.character(target),
+    length(target) == 1L,
+    !is.na(target),
+    nzchar(target)
+  )
+  kind <- toupper(type)
+  script <- sprintf('CREATE %s LINK "%s" TO "%s"', kind, path, target)
+
+  execute_hql(script)
+  invisible(path)
+}
+
+
+#' Create an External Link
+#' @inheritParams create_link
+#' @param file Path to the HDF5 file containing the target object.
+#' @return Invisibly, `path`.
+#'
+#' @keywords internal
+create_external_link <- function(path, file, target) {
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.character(file),
+    length(file) == 1L,
+    !is.na(file),
+    nzchar(file)
+  )
+  stopifnot(
+    is.character(target),
+    length(target) == 1L,
+    !is.na(target),
+    nzchar(target)
+  )
+  script <- sprintf(
+    'CREATE EXTERNAL LINK "%s" TO "%s" "%s"',
+    path,
+    file,
+    target
+  )
   execute_hql(script)
   invisible(path)
 }
