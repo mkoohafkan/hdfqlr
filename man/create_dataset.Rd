@@ -4,14 +4,31 @@
 \alias{create_dataset}
 \title{Create an HDF5 Dataset}
 \usage{
-create_dataset(path, dtype, dims = NULL, truncate = FALSE)
+create_dataset(
+  path,
+  dtype,
+  dims = NULL,
+  max_dims = dims,
+  layout = NULL,
+  chunks = NULL,
+  compression = NULL,
+  truncate = FALSE
+)
 }
 \arguments{
 \item{path}{Name or path of the object within the current HDF5 file.}
 
 \item{dtype}{HDFql data type, e.g. \code{"INT"} or \code{"DOUBLE"}.}
 
-\item{dims}{Optional positive integer dimensions; NULL creates a scalar.}
+\item{dims}{Optional positive whole-number dimensions; NULL creates a scalar.}
+
+\item{max_dims}{Maximum extents, defaulting to \code{dims}. Use \code{Inf} for unlimited.}
+
+\item{layout}{NULL for automatic selection, or "contiguous", "compact", "chunked".}
+
+\item{chunks}{Optional positive whole-number chunk dimensions; NULL lets HDFql choose.}
+
+\item{compression}{NULL or "zlib".}
 
 \item{truncate}{If TRUE, replace an existing object (destructive).}
 }

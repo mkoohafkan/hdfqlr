@@ -11,9 +11,9 @@ create_typed_object(kind, path, dtype, dims = NULL, truncate = FALSE)
 
 \item{path}{Name or path of the object within the current HDF5 file.}
 
-\item{dtype}{HDFql data type, e.g. \code{"INT"} or \code{"DOUBLE"}.}
+\item{dtype}{HDFql data type.}
 
-\item{dims}{Optional positive integer dimensions; NULL creates a scalar.}
+\item{dims}{Optional positive whole-number dimensions.}
 
 \item{truncate}{If TRUE, replace an existing object (destructive).}
 }
