@@ -137,3 +137,72 @@ drop_file <- function(path) {
   script <- sprintf('DROP FILE "%s"', path)
   execute_hql(script)
 }
+
+
+#' Rename or Move an HDF5 File
+#'
+#' @param path Existing HDF5 file path.
+#' @param new_path New HDF5 file path.
+#' @param truncate If TRUE, overwrite an existing destination (destructive).
+#' @return Invisibly, `new_path`.
+#'
+#' @keywords internal
+rename_file <- function(path, new_path, truncate = FALSE) {
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.character(new_path),
+    length(new_path) == 1L,
+    !is.na(new_path),
+    nzchar(new_path)
+  )
+  stopifnot(
+    is.logical(truncate),
+    length(truncate) == 1L,
+    !is.na(truncate)
+  )
+  verb <- if (truncate) "RENAME TRUNCATE FILE" else "RENAME FILE"
+  script <- sprintf('%s "%s" AS "%s"', verb, path, new_path)
+  execute_hql(script)
+  invisible(new_path)
+}
+
+
+#' Copy an HDF5 File
+#'
+#' @param path Path to the source HDF5 file.
+#' @param new_path Path to the destination HDF5 file.
+#' @param truncate If TRUE, overwrite an existing destination file,
+#'   permanently deleting its previous contents.
+#' @return Invisibly, `new_path`.
+#'
+#' @keywords internal
+copy_file <- function(path, new_path, truncate = FALSE) {
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  stopifnot(
+    is.character(new_path),
+    length(new_path) == 1L,
+    !is.na(new_path),
+    nzchar(new_path)
+  )
+  stopifnot(
+    is.logical(truncate),
+    length(truncate) == 1L,
+    !is.na(truncate)
+  )
+
+  verb <- if (truncate) "COPY TRUNCATE FILE" else "COPY FILE"
+  script <- sprintf('%s "%s" TO "%s"', verb, path, new_path)
+
+  execute_hql(script)
+  invisible(new_path)
+}
