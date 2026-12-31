@@ -218,3 +218,15 @@ test_that("create_dataset() rejects incompatible storage specifications", {
     compression = "invalid"
   ))
 })
+
+
+test_that("create_dataset() and create_attribute() support enumerations", {
+  skip(
+    "Enumeration type creation is not yet supported by the R interface"
+  )
+})
+
+
+test_that("create_dataset() and create_attribute() support compound types", {
+  skip("Compound type creation is not yet supported by the R interface")
+})

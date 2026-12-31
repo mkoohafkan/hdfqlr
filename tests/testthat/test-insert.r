@@ -200,3 +200,33 @@ test_that("set_data writes VARCHAR datasets and attributes through memory", {
     expect_identical(get_data("quoted", "ATTRIBUTE"), '"B"')
   })
 })
+
+
+# ENUMERATION
+
+test_that("set_data() writes integer values to enumeration datasets", {
+  skip(
+    "Enumeration type insertion is not yet supported by the R interface"
+  )
+  tf <- tempfile(fileext = ".h5")
+
+  with_hql_file(tf, {
+    execute_hql(
+      paste0(
+        'CREATE DATASET "status" AS ',
+        'INT ENUMERATION(pending AS 0, running AS 10, complete AS 20)(3)'
+      )
+    )
+
+    values <- c(0L, 20L, 10L)
+
+    expect_invisible(
+      set_data(values, "status", "DATASET")
+    )
+
+    expect_identical(
+      get_data_type("status", "DATASET"),
+      "HDFQL_ENUMERATION"
+    )
+  })
+})

@@ -122,6 +122,7 @@ test_that("get_data reads short fixed-width CHAR values from attributes and data
   })
 })
 
+# VARCHAR
 
 test_that("VARCHAR dataset values can be read through the cursor", {
   skip("VARCHAR memory retrieval is unsupported in HDFql 2.6.0")
@@ -136,6 +137,29 @@ test_that("VARCHAR dataset values can be read through the cursor", {
     expect_identical(
       get_data("variable_char", "DATASET"),
       c("a", "bb", "ccc")
+    )
+  })
+})
+
+
+# ENUMERATION
+
+test_that("set_data() writes integer values to enumeration attributes", {
+  skip(
+    "ENUMERATION memory retrieval is not yet supported by the R interface"
+  )
+  tf <- tempfile(fileext = ".h5")
+
+  with_hql_file(tf, {
+    execute_hql(
+      paste0(
+        'CREATE ATTRIBUTE "quality" AS ',
+        'INT ENUMERATION(low AS 2, high AS 7)(2)'
+      )
+    )
+
+    expect_invisible(
+      set_data(c(2L, 7L), "quality", "ATTRIBUTE")
     )
   })
 })
