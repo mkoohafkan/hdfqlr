@@ -63,16 +63,18 @@ execute_with_memory <- function(
 }
 
 
-#' Read Values from the Current HDFql Cursor
+#' Read Values from an HDFql Cursor
 #'
 #' @param script Complete HDFql statement producing a cursor.
-#' @return Vector of cursor values.
+#' @return Atomic vector for homogeneous results, list for compound results.
 #'
 #' @keywords internal
 get_cursor_values <- function(script) {
   hql <- hql_connection("wrapper")
   execute_hql(script)
+
   count <- hql$hdfql_cursor_get_count()
+
   if (
     length(count) != 1L ||
       is.na(count) ||
@@ -82,17 +84,37 @@ get_cursor_values <- function(script) {
   ) {
     stop("Invalid HDFql cursor count.", call. = FALSE)
   }
+
   dtype <- get_key(
     hql$hdfql_cursor_get_data_type(),
     hql_data_types(),
     TRUE
   )
+
   if (is.null(dtype)) {
     if (count == 0L) {
       return(NULL)
     }
     stop("Unknown HDFql cursor data type.", call. = FALSE)
   }
+
+  if (dtype == "HDFQL_COMPOUND") {
+    get_mixed_values(count)
+  } else {
+    get_like_values(count, dtype)
+  }
+}
+
+
+#' Read Homogeneous HDFql Cursor Values
+#'
+#' @param count Number of cursor elements.
+#' @param dtype HDFql data type name.
+#' @return Atomic vector.
+#'
+#' @keywords internal
+get_like_values <- function(count, dtype) {
+  hql <- hql_connection("wrapper")
   rtype <- dtype_to_rtype(dtype)
   if (rtype == "integer64") {
     out <- bit64::as.integer64(rep(0, count))
@@ -117,6 +139,51 @@ get_cursor_values <- function(script) {
     }
     out[i] <- getter()
   }
+  out
+}
+
+
+#' Read Heterogeneous HDFql Cursor Values
+#'
+#' @param count Number of flattened compound cursor elements.
+#' @return List of individually typed values.
+#'
+#' @keywords internal
+get_mixed_values <- function(count) {
+  hql <- hql_connection("wrapper")
+  getters <- hql_data_cursors()
+  out <- vector("list", count)
+
+  for (i in seq_len(count)) {
+    status <- hql$hdfql_cursor_next()
+
+    if (status != hql$HDFQL_SUCCESS) {
+      stop(hql$hdfql_error_get_message(), call. = FALSE)
+    }
+
+    dtype <- get_key(
+      hql$hdfql_cursor_get_data_type(),
+      hql_data_types(),
+      TRUE
+    )
+
+    if (is.null(dtype)) {
+      stop("Unknown HDFql cursor member type.", call. = FALSE)
+    }
+
+    getter <- get_key(dtype, getters)
+
+    if (is.null(getter)) {
+      stop(
+        "Unsupported HDFql cursor member type: ",
+        dtype,
+        call. = FALSE
+      )
+    }
+
+    out[[i]] <- getter()
+  }
+
   out
 }
 
