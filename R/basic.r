@@ -106,8 +106,8 @@ get_cursor_values <- function(script) {
 }
 
 
-#' Read Homogeneous HDFql Cursor Values
-#'
+#' @describeIn get_cursor_values Read Homogeneous HDFql Cursor Values
+# '
 #' @param count Number of cursor elements.
 #' @param dtype HDFql data type name.
 #' @return Atomic vector.
@@ -143,9 +143,9 @@ get_like_values <- function(count, dtype) {
 }
 
 
-#' Read Heterogeneous HDFql Cursor Values
+#' @describeIn get_cursor_values Read Heterogeneous HDFql Cursor Values
 #'
-#' @param count Number of flattened compound cursor elements.
+#' @param count Number of cursor elements.
 #' @return List of individually typed values.
 #'
 #' @keywords internal

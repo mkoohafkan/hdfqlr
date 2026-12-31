@@ -2,17 +2,38 @@
 % Please edit documentation in R/basic.r
 \name{get_cursor_values}
 \alias{get_cursor_values}
-\title{Read Values from the Current HDFql Cursor}
+\alias{get_like_values}
+\alias{get_mixed_values}
+\title{Read Values from an HDFql Cursor}
 \usage{
 get_cursor_values(script)
+
+get_like_values(count, dtype)
+
+get_mixed_values(count)
 }
 \arguments{
 \item{script}{Complete HDFql statement producing a cursor.}
+
+\item{count}{Number of cursor elements.}
+
+\item{dtype}{HDFql data type name.}
 }
 \value{
-Vector of cursor values.
+Atomic vector for homogeneous results, list for compound results.
+
+Atomic vector.
+
+List of individually typed values.
 }
 \description{
-Read Values from the Current HDFql Cursor
+Read Values from an HDFql Cursor
 }
+\section{Functions}{
+\itemize{
+\item \code{get_like_values()}: Read Homogeneous HDFql Cursor Values
+
+\item \code{get_mixed_values()}: Read Heterogeneous HDFql Cursor Values
+
+}}
 \keyword{internal}
