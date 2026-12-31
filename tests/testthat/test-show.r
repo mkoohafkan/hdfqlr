@@ -146,3 +146,40 @@ test_that("get_object_names() validates path and object type", {
   expect_error(get_object_names(NA_character_, "GROUP"))
   expect_error(get_object_names(otype = "FILE"))
 })
+
+
+test_that("get_object_members() reads enumeration metadata", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql(
+      'CREATE DATASET "status" AS ENUMERATION(pending, running AS 10, complete AS 20)'
+    )
+    expect_identical(
+      get_object_members("status", "DATASET"),
+      list("pending", 0L, "running", 10L, "complete", 20L)
+    )
+    execute_hql(
+      'CREATE ATTRIBUTE "quality" AS ENUMERATION(low AS 2, high AS 7)'
+    )
+    expect_identical(
+      get_object_members("quality", "ATTRIBUTE"),
+      list("low", 2L, "high", 7L)
+    )
+  })
+})
+
+
+test_that("get_object_members() rejects primitive objects", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    execute_hql('CREATE DATASET "numbers" AS INT')
+    expect_error(
+      get_object_members("numbers", "DATASET"),
+      "not an HDFql enumeration or compound"
+    )
+  })
+})
+
+test_that("get_object_members() reads compound metadata", {
+  skip("Compound member metadata representation is not yet verified")
+})

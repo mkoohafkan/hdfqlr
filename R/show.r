@@ -172,3 +172,33 @@ get_object_names <- function(path = NULL, otype = NULL, where = NULL) {
   }
   get_cursor_values(script)
 }
+
+
+#' Show Members of an HDF5 Object
+#'
+#' @param path Path of an enumeration or compound dataset or attribute.
+#' @param otype Optional qualifier: DATASET or ATTRIBUTE.
+#' @return A list of flattened member metadata values in HDFql cursor order.
+#'
+#' @keywords internal
+get_object_members <- function(path, otype = NULL) {
+  stopifnot(
+    is.character(path),
+    length(path) == 1L,
+    !is.na(path),
+    nzchar(path)
+  )
+  if (!is.null(otype)) {
+    otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
+  }
+  dtype <- get_data_type(path, otype)
+  if (!dtype %in% c("HDFQL_ENUMERATION", "HDFQL_COMPOUND")) {
+    stop(
+      "Object is not an HDFql enumeration or compound.",
+      call. = FALSE
+    )
+  }
+  qualifier <- if (is.null(otype)) "" else paste0(" ", otype)
+  script <- sprintf('SHOW MEMBER%s "%s"', qualifier, path)
+  get_cursor_values(script)
+}
