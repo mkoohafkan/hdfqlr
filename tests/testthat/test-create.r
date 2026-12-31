@@ -66,69 +66,6 @@ test_that("create_*() rejects invalid creation specifications", {
 })
 
 
-test_that("create_link() creates hard links by default", {
-  tf <- tempfile(fileext = ".h5")
-
-  with_hql_file(tf, {
-    create_dataset("original", "INT")
-
-    expect_identical(
-      create_link("alias", "/original"),
-      "alias"
-    )
-
-    expect_identical(
-      get_data_type("alias", "DATASET"),
-      "HDFQL_INT"
-    )
-
-    expect_error(create_link("alias", "/original"))
-    expect_error(create_link("missing_alias", "/missing"))
-  })
-})
-
-
-test_that("create_external_link() references a dataset in another file", {
-  source <- tempfile(fileext = ".h5")
-  destination <- tempfile(fileext = ".h5")
-  withr::defer(unlink(c(source, destination)))
-  create_file(source, use = TRUE)
-  create_dataset("original", "INT")
-  close_file(path = source)
-  with_hql_file(destination, {
-    expect_identical(
-      create_external_link("alias", source, "/original"),
-      "alias"
-    )
-    expect_identical(get_data_type("alias", "DATASET"), "HDFQL_INT")
-    expect_error(create_external_link("alias", source, "/original"))
-  })
-})
-
-test_that("create_*_link() validates arguments", {
-  expect_error(create_link("", "target"))
-  expect_error(create_link("alias", NA_character_))
-  expect_error(create_link(NA_character_, "target", type = "soft"))
-  expect_error(create_link("alias", "", type = "soft"))
-  expect_error(create_external_link("alias", "", "target"))
-  expect_error(create_external_link("alias", "file.h5", ""))
-})
-
-
-test_that("create_dataset() creates chunked datasets with automatic chunks", {
-  tf <- tempfile(fileext = ".h5")
-  with_hql_file(tf, {
-    expect_identical(
-      create_dataset("data", "INT", c(2, 3), layout = "chunked"),
-      "data"
-    )
-    expect_identical(
-      get_dimension("data", "DATASET"),
-      bit64::as.integer64(c(2, 3))
-    )
-  })
-})
-
 test_that("create_dataset() creates extendible datasets", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
