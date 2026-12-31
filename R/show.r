@@ -7,11 +7,19 @@
 get_object_type <- function(path) {
   script <- sprintf('SHOW TYPE "%s"', path)
   value <- execute_with_memory(script, integer(1L), "INTO")
-  type <- get_key(value[[1L]], hql_object_types(), TRUE)
-  if (is.null(type)) {
+  types <- hql_object_types()
+
+  matches <- vapply(
+    types,
+    function(flag) bitwAnd(as.integer(value), as.integer(flag)) != 0L,
+    logical(1L)
+  )
+
+  if (!any(matches)) {
     stop("Unknown HDFql object type.", call. = FALSE)
   }
-  type
+
+  names(types)[matches]
 }
 
 
