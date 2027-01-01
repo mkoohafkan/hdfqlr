@@ -125,7 +125,7 @@ test_that("get_data reads short fixed-width CHAR values from attributes and data
 # VARCHAR
 
 test_that("VARCHAR dataset values can be read through the cursor", {
-  skip("VARCHAR memory retrieval is unsupported in HDFql 2.6.0")
+  skip("VARCHAR memory operations are unsupported in HDFql 2.6.0.")
 
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -146,7 +146,7 @@ test_that("VARCHAR dataset values can be read through the cursor", {
 
 test_that("set_data() writes integer values to enumeration attributes", {
   skip(
-    "ENUMERATION memory retrieval is not yet supported by the R interface"
+    "Enumeration memory operations are not yet supported by the R interface."
   )
   tf <- tempfile(fileext = ".h5")
 

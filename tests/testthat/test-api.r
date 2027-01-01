@@ -189,8 +189,5 @@ test_that("native FLOAT scalar attribute can be read through cursor", {
 
 
 test_that("native VARCHAR support", {
-  skip(paste(
-    "HDFql 2.6.0 NEWS documents broken FROM/INTO MEMORY support",
-    "for variable-length data in the R wrapper."
-  ))
+  skip("VARCHAR memory operations are unsupported in HDFql 2.6.0.")
 })

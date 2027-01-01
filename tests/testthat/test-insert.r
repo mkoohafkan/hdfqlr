@@ -183,7 +183,7 @@ test_that("set_data rejects incorrect CHAR matrix shape", {
 # VARCHAR
 
 test_that("set_data writes VARCHAR datasets and attributes through memory", {
-  skip("VARCHAR memory insertion is unsupported in HDFql 2.6.0")
+  skip("VARCHAR memory operations are unsupported in HDFql 2.6.0.")
 
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {
@@ -206,7 +206,7 @@ test_that("set_data writes VARCHAR datasets and attributes through memory", {
 
 test_that("set_data() writes integer values to enumeration datasets", {
   skip(
-    "Enumeration type insertion is not yet supported by the R interface"
+    "Enumeration and compound type creation is not yet supported by the R interface."
   )
   tf <- tempfile(fileext = ".h5")
 
