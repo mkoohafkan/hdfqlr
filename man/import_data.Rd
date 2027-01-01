@@ -9,30 +9,52 @@ import_data(
   source,
   otype = NULL,
   format = c("text", "binary", "excel"),
-  separator = NULL,
-  skip = NULL,
-  sheet = NULL
+  ...
 )
 }
 \arguments{
-\item{path}{Existing HDF5 dataset or attribute path.}
+\item{path}{Path to an existing HDF5 dataset or attribute.}
 
-\item{source}{Path to an external text, binary, or Excel file.}
+\item{source}{Path to the external file.}
 
-\item{otype}{Optional DATASET or ATTRIBUTE qualifier.}
+\item{otype}{Optional \code{"DATASET"} or \code{"ATTRIBUTE"} qualifier.}
 
-\item{format}{External file format: text, binary, or excel.}
+\item{format}{One of "text" or "binary".
+"Excel" format is not currently supported.}
 
-\item{separator}{Optional text separator; NULL uses HDFql's default.}
-
-\item{skip}{Number of initial lines, bytes, or cells to skip.}
-
-\item{sheet}{Optional Excel sheet name.}
+\item{...}{Additional options determined by \code{format}.}
 }
 \value{
-Invisibly, \code{path}.
+Invisibly, path.
 }
 \description{
 Import External File Data into an HDF5 Object
 }
+\section{Text options}{
+
+\itemize{
+\item \code{separator}: Character scalar specifying the separator between
+elements. Defaults to \code{","}.
+\item \code{skip}: Nonnegative integer specifying the number of initial
+lines to skip.
+}
+}
+
+\section{Binary options}{
+
+\itemize{
+\item \code{skip}: Nonnegative integer specifying the number of initial
+bytes to skip.
+}
+}
+
+\section{Excel options}{
+
+\itemize{
+\item \code{sheet}: Character scalar identifying the worksheet.
+\item \code{skip}: Nonnegative integer specifying the number of initial
+cells to skip.
+}
+}
+
 \keyword{internal}

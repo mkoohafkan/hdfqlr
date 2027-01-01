@@ -9,33 +9,49 @@ export_data(
   destination,
   otype = NULL,
   format = c("text", "binary", "excel"),
-  separator = NULL,
   truncate = FALSE,
-  sheet = NULL,
-  split = NULL
+  ...
 )
 }
 \arguments{
-\item{path}{HDF5 dataset or attribute path.}
+\item{path}{Dataset or attribute path.}
 
 \item{destination}{External file path.}
 
 \item{otype}{Optional DATASET or ATTRIBUTE qualifier.}
 
-\item{format}{External file format: text, binary, or excel.}
+\item{format}{One of "text" or "binary".
+"Excel" format is not currently supported.}
 
-\item{separator}{Optional text separator.}
+\item{truncate}{Overwrite existing output rather than append.}
 
-\item{truncate}{If TRUE, overwrite the destination rather than append.}
-
-\item{sheet}{Optional Excel sheet name.}
-
-\item{split}{Optional number of elements per text/Excel output line.}
+\item{...}{Additional options determined by \code{format}.}
 }
 \value{
-Invisibly, \code{destination}.
+Invisibly, destination.
 }
 \description{
 Export HDF5 Object Data to an External File
 }
+\section{Text options}{
+
+\itemize{
+\item \code{separator}: Character scalar specifying the separator.
+\item \code{split}: Number of elements per line.
+}
+}
+
+\section{Binary options}{
+
+No additional options.
+}
+
+\section{Excel options}{
+
+\itemize{
+\item \code{sheet}: Worksheet name.
+\item \code{split}: Number of elements per row.
+}
+}
+
 \keyword{internal}
