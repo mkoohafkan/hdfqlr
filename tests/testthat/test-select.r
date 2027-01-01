@@ -62,6 +62,41 @@ test_that("get_data errors when the dataset does not exist", {
 })
 
 
+test_that("get_data() reads a one-dimensional slab", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    create_dataset("data", "INT", dims = 12L)
+    set_data(1:12, "data", "DATASET")
+    expect_identical(
+      get_data(
+        "data",
+        "DATASET",
+        selection = slab(1L, stride = 3L, count = 3L)
+      ),
+      c(2L, 5L, 8L)
+    )
+  })
+})
+
+
+test_that("get_data() preserves slab array shape", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    create_dataset("data", "INT", dims = c(4L, 5L))
+    values <- matrix(seq_len(20L), nrow = 4L)
+    set_data(values, "data", "DATASET")
+    actual <- get_data(
+      "data",
+      "DATASET",
+      selection = slab(c(1L, 0L), count = c(2L, 3L))
+    )
+    expect_identical(actual, values[2:3, 1:3, drop = FALSE])
+  })
+})
+
+
+# CHAR
+
 test_that("fixed-width CHAR datasets can be read as scalars, vectors, and matrices", {
   tf <- tempfile(fileext = ".h5")
   with_hql_file(tf, {

@@ -5,6 +5,7 @@
 #' @param otype Optional DATASET or ATTRIBUTE qualifier.
 #' @param transpose Reorder R arrays to native HDFql memory order.
 #' @param parallel Request parallel insertion (requires MPI-enabled HDFql).
+#' @param selection Optional selection from `slab()`; NULL selects all elements.
 #' @return Invisibly NULL on success.
 #' @keywords internal
 set_data <- function(
@@ -12,7 +13,8 @@ set_data <- function(
   path,
   otype = NULL,
   transpose = TRUE,
-  parallel = FALSE
+  parallel = FALSE,
+  selection = NULL
 ) {
   stopifnot(
     is.logical(transpose),
@@ -44,6 +46,27 @@ set_data <- function(
       prod(shape) > .Machine$integer.max
   ) {
     stop("Unsupported HDFql object dimensions.", call. = FALSE)
+  }
+  if (!is.null(selection)) {
+    if (length(shape) != length(selection$start)) {
+      stop("Selection rank does not match object rank.", call. = FALSE)
+    }
+    last <- selection$start +
+      (selection$count - 1) * selection$stride +
+      selection$block
+    if (any(last > shape)) {
+      stop("Selection exceeds object dimensions.", call. = FALSE)
+    }
+    if (any(selection$count > 1 & selection$stride < selection$block)) {
+      stop("Overlapping slab blocks are not supported.", call. = FALSE)
+    }
+    if (identical(dtype, "HDFQL_CHAR")) {
+      stop(
+        "Partial CHAR transfers are not supported yet.",
+        call. = FALSE
+      )
+    }
+    shape <- selection$count * selection$block
   }
   count <- if (length(shape)) prod(shape) else 1L
 
@@ -143,9 +166,10 @@ set_data <- function(
 
   qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
   script <- sprintf(
-    'INSERT INTO %s"%s"%s VALUES',
+    'INSERT INTO %s"%s"%s%s VALUES',
     qualifier,
     path,
+    if (is.null(selection)) "" else format_slab(selection),
     if (parallel) " IN PARALLEL" else ""
   )
   execute_with_memory(script, buffer, "FROM")

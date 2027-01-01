@@ -4,6 +4,7 @@
 #' @param otype Optional object qualifier, DATASET or ATTRIBUTE.
 #' @param transpose Reorder native HDFql array order to R array order.
 #' @param parallel Request parallel selection (requires MPI-enabled HDFql).
+#' @param selection Optional selection from `slab()`; NULL selects all elements.
 #' @return An R vector or array.
 #'
 #' @keywords internal
@@ -11,7 +12,8 @@ get_data <- function(
   path,
   otype = NULL,
   transpose = TRUE,
-  parallel = FALSE
+  parallel = FALSE,
+  selection = NULL
 ) {
   stopifnot(
     is.logical(transpose),
@@ -27,6 +29,9 @@ get_data <- function(
     otype <- match.arg(otype, c("DATASET", "ATTRIBUTE"))
   }
   dtype <- get_data_type(path, otype)
+  if (!is.null(selection) && identical(dtype, "HDFQL_CHAR")) {
+    stop("Partial CHAR transfers are not supported yet.", call. = FALSE)
+  }
   if (identical(dtype, "HDFQL_CHAR")) {
     return(get_char_data(path, otype, transpose, parallel))
   }
@@ -45,6 +50,27 @@ get_data <- function(
   ) {
     stop("Unsupported HDFql object dimensions.", call. = FALSE)
   }
+  if (!is.null(selection)) {
+    if (length(shape) != length(selection$start)) {
+      stop("Selection rank does not match object rank.", call. = FALSE)
+    }
+    last <- selection$start +
+      (selection$count - 1) * selection$stride +
+      selection$block
+    if (any(last > shape)) {
+      stop("Selection exceeds object dimensions.", call. = FALSE)
+    }
+    if (any(selection$count > 1 & selection$stride < selection$block)) {
+      stop("Overlapping slab blocks are not supported.", call. = FALSE)
+    }
+    if (identical(dtype, "HDFQL_CHAR")) {
+      stop(
+        "Partial CHAR transfers are not supported yet.",
+        call. = FALSE
+      )
+    }
+    shape <- selection$count * selection$block
+  }
   n <- if (length(shape)) prod(shape) else 1L
   if (rtype == "integer64") {
     values <- bit64::as.integer64(rep(0, n))
@@ -56,9 +82,10 @@ get_data <- function(
   }
   qualifier <- if (is.null(otype)) "" else paste0(otype, " ")
   script <- sprintf(
-    'SELECT FROM %s"%s"%s',
+    'SELECT FROM %s"%s"%s%s',
     qualifier,
     path,
+    if (is.null(selection)) "" else format_slab(selection),
     if (parallel) " IN PARALLEL" else ""
   )
   out <- execute_with_memory(script, values, "INTO")

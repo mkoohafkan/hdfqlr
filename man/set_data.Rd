@@ -4,7 +4,14 @@
 \alias{set_data}
 \title{Write Data to an HDF5 Dataset or Attribute}
 \usage{
-set_data(x, path, otype = NULL, transpose = TRUE, parallel = FALSE)
+set_data(
+  x,
+  path,
+  otype = NULL,
+  transpose = TRUE,
+  parallel = FALSE,
+  selection = NULL
+)
 }
 \arguments{
 \item{x}{R vector or array of values to write.}
@@ -16,6 +23,8 @@ set_data(x, path, otype = NULL, transpose = TRUE, parallel = FALSE)
 \item{transpose}{Reorder R arrays to native HDFql memory order.}
 
 \item{parallel}{Request parallel insertion (requires MPI-enabled HDFql).}
+
+\item{selection}{Optional selection from \code{slab()}; NULL selects all elements.}
 }
 \value{
 Invisibly NULL on success.

@@ -49,6 +49,45 @@ test_that("set_data round-trips a numeric matrix with transposition", {
 })
 
 
+test_that("set_data() writes only the selected slab", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    create_dataset("data", "INT", dims = 8L)
+    set_data(integer(8L), "data", "DATASET")
+    expect_invisible(set_data(
+      c(7L, 8L, 9L),
+      "data",
+      "DATASET",
+      selection = slab(1L, stride = 2L, count = 3L)
+    ))
+    expect_identical(
+      get_data("data", "DATASET"),
+      c(0L, 7L, 0L, 8L, 0L, 9L, 0L, 0L)
+    )
+  })
+})
+
+test_that("set_data() validates selected element count", {
+  tf <- tempfile(fileext = ".h5")
+  with_hql_file(tf, {
+    create_dataset("data", "INT", dims = 8L)
+    expect_error(
+      set_data(
+        1:2,
+        "data",
+        "DATASET",
+        selection = slab(1L, count = 3L)
+      ),
+      "Input length does not match"
+    )
+    expect_error(
+      get_data("data", "DATASET", selection = slab(7L, count = 3L)),
+      "exceeds object dimensions"
+    )
+  })
+})
+
+
 # CHAR
 
 test_that("set_data writes fixed-width CHAR attributes through memory", {

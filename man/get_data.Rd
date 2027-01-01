@@ -4,7 +4,13 @@
 \alias{get_data}
 \title{Read Data from an HDF5 Dataset or Attribute}
 \usage{
-get_data(path, otype = NULL, transpose = TRUE, parallel = FALSE)
+get_data(
+  path,
+  otype = NULL,
+  transpose = TRUE,
+  parallel = FALSE,
+  selection = NULL
+)
 }
 \arguments{
 \item{path}{Object path in the currently used HDF5 file.}
@@ -14,6 +20,8 @@ get_data(path, otype = NULL, transpose = TRUE, parallel = FALSE)
 \item{transpose}{Reorder native HDFql array order to R array order.}
 
 \item{parallel}{Request parallel selection (requires MPI-enabled HDFql).}
+
+\item{selection}{Optional selection from \code{slab()}; NULL selects all elements.}
 }
 \value{
 An R vector or array.
